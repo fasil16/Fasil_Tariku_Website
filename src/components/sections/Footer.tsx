@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { contact, profile } from "@/data/portfolio";
+import { androidApp, contact, profile } from "@/data/portfolio";
 import { copyText } from "@/lib/client-utils";
 import CursorSpotlight from "@/components/layout/CursorSpotlight";
 import LiveClock from "@/components/layout/LiveClock";
@@ -157,6 +157,14 @@ export default function Footer() {
             </p>
 
             <div className="flex flex-wrap items-center gap-6 text-sm text-snow/90">
+              <a
+                href={androidApp.apkDownloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-teal-bright transition-colors hover:text-snow"
+              >
+                Android App (APK) <ArrowUpRight className="h-4 w-4" />
+              </a>
               <a
                 href={contact.telegram}
                 target="_blank"

@@ -20,3 +20,6 @@ next-env.d.ts
 
 # vercel
 .vercel
+
+# compiled Android binaries (published via GitHub Releases)
+*.apk

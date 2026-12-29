@@ -189,8 +189,28 @@ export const navLinks = [
   { label: "Trajectory", href: "#work" },
   { label: "Experience", href: "#journey" },
   { label: "Media", href: "#media" },
+  { label: "App", href: "#app" },
   { label: "Contact", href: "#contact" },
 ] as const;
+
+/* ── Android App Release ────────────────────────────────────────────────── */
+
+export const androidApp = {
+  version: "v1.0.0",
+  sizeLabel: "51.5 MB",
+  minAndroid: "Android 7.0+ (API 24–35)",
+  packageName: "com.fasiltariku.portfolio",
+  apkDownloadUrl:
+    "https://github.com/fasil16/Fasil_Tariku_Website/releases/download/v1.0.0/Fasil-Tariku-Portfolio.apk",
+  releaseUrl: "https://github.com/fasil16/Fasil_Tariku_Website/releases/tag/v1.0.0",
+  qrImage: "/images/android-apk-qr.svg",
+  highlights: [
+    "6 live touch-interactive procedural CAD blueprints",
+    "Gyroscope 2.5D parallax & 3D flip-to-QR Engineer ID card",
+    "Built → Building Now → Horizon timeline with local lab drafts",
+    "Offline on-device CV PDF generator & native Android share",
+  ],
+} as const;
 
 /* ── Impact metrics ─────────────────────────────────────────────────────── */
 

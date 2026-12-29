@@ -184,6 +184,7 @@ export default function Navbar() {
                     { label: "Experience", href: "#journey" },
                     { label: "Toolkit", href: "#toolkit" },
                     { label: "Media", href: "#media" },
+                    { label: "Android App", href: "#app" },
                     { label: "Contact", href: "#contact" },
                   ].map((item, i) => (
                     <motion.a
