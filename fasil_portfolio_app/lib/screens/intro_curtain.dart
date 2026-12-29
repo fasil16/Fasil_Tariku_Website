@@ -128,7 +128,7 @@ class _IntroLinePainter extends CustomPainter {
 
     final h = size.height * progress;
     final w = size.width * progress;
-    canvas.drawLine(Offset(28, 0), Offset(28, h), paint);
+    canvas.drawLine(const Offset(28, 0), Offset(28, h), paint);
     canvas.drawLine(Offset(size.width - 28, size.height), Offset(size.width - 28, size.height - h), paint);
     canvas.drawLine(Offset(0, size.height * 0.5 - 56), Offset(w, size.height * 0.5 - 56), paint);
     canvas.drawLine(

@@ -1,5 +1,4 @@
-include: package:flutter_lints/flutter_lints.yaml
-
+# Keep lint rules self-contained so analyzer runs identically across Flutter versions.
 linter:
   rules:
     prefer_const_constructors: true
