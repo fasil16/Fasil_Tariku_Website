@@ -11,10 +11,10 @@ const WORDS = [
   { text: "Fasil Tariku", ethiopic: false },
 ];
 
-const WORD_MS = 1500;
+const WORD_MS = 1000;
 
 /**
- * Typographic entrance curtain (1.5s per greeting):
+ * Typographic entrance curtain (1.0s per greeting):
  * Hello. → ሰላም. → Akkam. → Fasil Tariku → sweep up.
  * Runs once per session. Returning visitors and reduced-motion users never see it
  * (the <head> script sets html[data-greeted] before first paint → CSS hides it).

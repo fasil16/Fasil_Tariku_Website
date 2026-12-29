@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Kinetic intro curtain (1.5s per greeting, tap anywhere to skip):
+/// Kinetic intro curtain (1.0s per greeting, tap anywhere to skip):
 /// draws blueprint hairline rules while morphing Hello. → ሰላም. → Akkam. → Fasil Tariku.
 class IntroCurtain extends StatefulWidget {
   const IntroCurtain({super.key, required this.onComplete});
@@ -16,10 +16,10 @@ class _IntroCurtainState extends State<IntroCurtain>
     with SingleTickerProviderStateMixin {
   static const _words = ['Hello.', 'ሰላም.', 'Akkam.', 'Fasil Tariku'];
 
-  // 4 greetings × 1500ms = 6000ms + 600ms smooth exit slide
+  // 4 greetings × 1000ms = 4000ms + 600ms smooth exit slide
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 6600),
+    duration: const Duration(milliseconds: 4600),
   );
 
   bool _finished = false;
@@ -50,9 +50,9 @@ class _IntroCurtainState extends State<IntroCurtain>
         animation: _ctrl,
         builder: (context, _) {
           final v = _ctrl.value;
-          final elapsedMs = v * 6600;
-          final idx = (elapsedMs / 1500).floor().clamp(0, _words.length - 1);
-          final exitSlide = elapsedMs > 6000 ? ((elapsedMs - 6000) / 600) : 0.0;
+          final elapsedMs = v * 4600;
+          final idx = (elapsedMs / 1000).floor().clamp(0, _words.length - 1);
+          final exitSlide = elapsedMs > 4000 ? ((elapsedMs - 4000) / 600) : 0.0;
           final easedExit = Curves.easeInCubic.transform(exitSlide.clamp(0.0, 1.0));
 
           return Transform.translate(
