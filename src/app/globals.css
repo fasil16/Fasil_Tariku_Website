@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/* Fine-pointer devices that can truly hover (desktop mouse / trackpad) */
+@custom-variant hover-device (@media (hover: hover) and (pointer: fine));
+
+@theme inline {
+  /* Light surface */
+  --color-paper: #f4f4f2;
+  --color-card: #ffffff;
+  --color-ink: #111317;
+  --color-muted: #5a606a;
+  --color-hairline: #e2e4e8;
+
+  /* Dark surface */
+  --color-obsidian: #0e1116;
+  --color-elevated: #151a22;
+  --color-elevated-2: #14181f;
+  --color-snow: #f3f5f7;
+  --color-mist: #94a3b8;
+  --color-line-dark: #232a35;
+
+  /* Accents */
+  --color-teal: #0d9488;
+  --color-teal-bright: #2dd4bf;
+  --color-amber: #f59e0b;
+
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ethiopic: var(--font-ethiopic-src), "Nyala", "Noto Sans Ethiopic", sans-serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: light;
+  --surface: var(--color-paper);
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-teal);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Tight editorial display tracking */
+.display-tight {
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+/* Mono micro-label */
+.micro {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Preloader is skipped entirely for returning visitors (flag set pre-paint in <head>) */
+html[data-greeted] .preloader {
+  display: none;
+}
+
+/* Blueprint motion — animated flow lines */
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse-wave {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.bp-flow {
+  stroke-dasharray: 6 4;
+  animation: flow-dash 1.6s linear infinite;
+}
+.bp-spin {
+  animation: spin-slow 9s linear infinite;
+}
+.bp-pulse-1 {
+  animation: pulse-wave 1.8s ease-in-out infinite;
+}
+.bp-pulse-2 {
+  animation: pulse-wave 1.8s ease-in-out 0.3s infinite;
+}
+.bp-pulse-3 {
+  animation: pulse-wave 1.8s ease-in-out 0.6s infinite;
+}
+.gear-spin {
+  animation: spin-slow 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
