@@ -42,6 +42,8 @@ export interface Spec {
   value: string;
 }
 
+import type { ProjectPhoto } from "@/data/engineeringProjects";
+
 export interface Project {
   id: string;
   stage: "built";
@@ -62,6 +64,12 @@ export interface Project {
   blueprint: BlueprintKey;
   /** Optional real photo path relative to /public (auto-detected at build time). */
   image: string;
+  /** Optional multi-photo hardware gallery displayed inside the spec drawer with Lightbox. */
+  gallery?: ProjectPhoto[];
+  /** Optional IDs from `src/data/certificates.ts` displayed as Official Proof inside the drawer. */
+  proofCertIds?: string[];
+  /** Optional external verification links (e.g., OpenWHO live verify URL). */
+  proofLinks?: { label: string; url: string }[];
 }
 
 /**
@@ -272,7 +280,43 @@ export const projects: Project[] = [
       "Featured by Amhara Mass Media Agency (AMN).",
     ],
     blueprint: "oxygen",
-    image: "/images/projects/oxygen-concentrator.jpg",
+    image: "/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg",
+    gallery: [
+      {
+        src: "/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg",
+        alt: "Sheet-metal prototype enclosure featuring an angled front instrument panel with oxygen flowmeter, display bay, and side thermal ventilation",
+        caption:
+          "Sheet-metal prototype enclosure featuring an angled front instrument panel with oxygen flowmeter, display bay, and side thermal ventilation.",
+        isHero: true,
+      },
+      {
+        src: "/images/projects/oxygen-concentrator-ovsi/internal-heat-exchanger-tank.jpg",
+        alt: "Open rear assembly showing the blue surge/pressure tank, coiled copper cooling heat exchanger, pneumatic tubing, and slotted steel internal chassis",
+        caption:
+          "Open rear assembly showing the blue surge/pressure tank, coiled copper cooling heat exchanger, pneumatic tubing, and slotted steel internal chassis.",
+      },
+      {
+        src: "/images/projects/oxygen-concentrator-ovsi/internal-psa-sieve-beds.jpg",
+        alt: "Internal pressure swing adsorption (PSA) assembly highlighting the twin aluminum sieve columns, pneumatic manifold, and collaborative University of Cambridge / BiTec build hardware",
+        caption:
+          "Internal pressure swing adsorption (PSA) assembly highlighting the twin aluminum sieve columns, pneumatic manifold, and collaborative University of Cambridge / BiTec build hardware.",
+      },
+    ],
+    proofCertIds: [
+      "bit-ovsi-confirmation",
+      "openwho-respiratory-2023",
+      "bitec-ovsi-delta-medtech",
+    ],
+    proofLinks: [
+      {
+        label: "Verify Live on OpenWHO",
+        url: "https://openwho.org/verify/xopip-cazed-godyk-sopyt-ceged",
+      },
+      {
+        label: "Watch AMN Broadcast Feature",
+        url: "https://www.youtube.com/watch?v=JT8GZiUcX8g",
+      },
+    ],
   },
   {
     id: "covid-ppe",
@@ -303,7 +347,35 @@ export const projects: Project[] = [
       "Proved the makerspace as rapid-response public health infrastructure.",
     ],
     blueprint: "ppe",
-    image: "/images/projects/covid-ppe.jpg",
+    image: "/images/projects/covid-19-ppe/bit-bdu-face-shield-kit.jpg",
+    gallery: [
+      {
+        src: "/images/projects/covid-19-ppe/bit-bdu-face-shield-kit.jpg",
+        alt: "Locally produced BiT-BDU medical face shield components showing the clear protective visor, forehead cushioning foam strip, and elastic headband",
+        caption:
+          "Locally produced BiT-BDU medical face shield components showing the precision-cut clear protective visor, forehead cushioning foam strip, and elastic headband assembly produced for frontline healthcare workers.",
+        isHero: true,
+      },
+      {
+        src: "/images/projects/covid-19-ppe/bit-bdu-visor-engraving.jpg",
+        alt: "Close-up of engraved BiT-BDU medical face shield visor",
+        caption:
+          "Close-up of the laser-cut and engraved clear medical face shield visor carrying the Amharic shield mark (ጋሻ) and BiT-BDU branding.",
+      },
+      {
+        src: "/images/projects/covid-19-ppe/3d-printed-mask-assembled.jpg",
+        alt: "3D-printed reusable protective mask assembled with front filter grille",
+        caption:
+          "3D-printed reusable protective respirator mask prototype featuring an ergonomic sealing gasket and ventilated front filter grille.",
+      },
+      {
+        src: "/images/projects/covid-19-ppe/3d-printed-mask-filter-assembly.jpg",
+        alt: "Opened 3D-printed mask showing replaceable internal filter media and snap cap",
+        caption:
+          "Internal filter compartment of the 3D-printed reusable mask showing replaceable filter media and snap-fit retainer grille.",
+      },
+    ],
+    proofCertIds: ["bitec-covid-ppe"],
   },
   {
     id: "assistive-suite",
@@ -339,6 +411,7 @@ export const projects: Project[] = [
     ],
     blueprint: "assistive",
     image: "/images/projects/assistive-suite.jpg",
+    proofCertIds: ["bitec-ovsi-delta-medtech", "icast-2021-digital-scale"],
   },
   {
     id: "cnc-pcb-mill",
@@ -371,7 +444,29 @@ export const projects: Project[] = [
       "Demonstrates import-substitution with local materials.",
     ],
     blueprint: "cnc",
-    image: "/images/projects/cnc-pcb-mill.jpg",
+    image: "/images/projects/cnc-pcb-mill/full-frame-overview.jpg",
+    gallery: [
+      {
+        src: "/images/projects/cnc-pcb-mill/full-frame-overview.jpg",
+        alt: "Full three-quarter view of the locally built CNC PCB milling machine showing the structural frame, linear rails, leadscrew drive, MDF workbed, Z-axis rotary spindle, and operator control unit",
+        caption:
+          "Full three-quarter view of the locally built CNC PCB milling machine showing the structural frame, linear rails, leadscrew drive, MDF workbed, Z-axis rotary spindle, and operator control unit.",
+        isHero: true,
+      },
+      {
+        src: "/images/projects/cnc-pcb-mill/controller-pcb-mill-enclosure.jpg",
+        alt: "Close-up of the clear acrylic PCB MILL protective controller enclosure, CNC driver wiring, gantry stepper motor, and manual control switches",
+        caption:
+          'Close-up of the clear acrylic "PCB MILL" protective controller enclosure, CNC driver wiring, gantry stepper motor, and manual control switches.',
+      },
+      {
+        src: "/images/projects/cnc-pcb-mill/estop-and-z-axis-detail.jpg",
+        alt: "Low-angle detail of the industrial emergency stop switch, three-button operator interface, and 3D-printed Z-axis spindle carriage",
+        caption:
+          "Low-angle detail of the industrial emergency stop switch, three-button operator interface, and 3D-printed Z-axis spindle carriage.",
+      },
+    ],
+    proofCertIds: ["bitec-cnc-laser-3d"],
   },
   {
     id: "delta-printer",
@@ -402,7 +497,53 @@ export const projects: Project[] = [
       "Serves as a teaching platform for kinematics and machine design.",
     ],
     blueprint: "delta",
-    image: "/images/projects/delta-printer.jpg",
+    image: "/images/projects/delta-3d-printer/delta-live-test-demo.jpg",
+    gallery: [
+      {
+        src: "/images/projects/delta-3d-printer/delta-live-test-demo.jpg",
+        alt: "Live motion and plotting verification of the locally built Delta-type 3D printer at Seifu-BiT Makerspace alongside the control workstation",
+        caption:
+          "Live motion and plotting verification of the locally built Delta-type 3D printer at Seifu-BiT Makerspace alongside the control workstation and RAMPS/LCD electronics.",
+        isHero: true,
+      },
+      {
+        src: "/images/projects/delta-3d-printer/delta-standalone-frame.jpg",
+        alt: "Standalone structural view of the triangular Delta 3D printer frame with green joints and orange carriages",
+        caption:
+          "Full standalone structural view showing the triangular frame, linear guide rods, green 3D-printed corner joints, orange delta carriages, effector platform, and circular build bed.",
+      },
+      {
+        src: "/images/projects/delta-3d-printer/delta-kinematics-design-sketch.jpg",
+        alt: "Hand-drawn Delta Printer Design kinematics engineering calculations and axis mapping",
+        caption:
+          "Original hand-drawn Delta Printer Design engineering calculations detailing front/top kinematic geometry, carriage & effector offsets, stability parameters, and RAMPS (X, Y, Z) tower axis mapping.",
+      },
+      {
+        src: "/images/projects/delta-3d-printer/delta-overhead-effector-plotting.jpg",
+        alt: "Top-down view through parallel delta arms during pen-plotter calibration test",
+        caption:
+          "Top-down view through the parallel delta arms capturing the pen-plotter calibration test run on the build platform.",
+      },
+      {
+        src: "/images/projects/delta-3d-printer/delta-calibration-plot-output.jpg",
+        alt: "Close-up of the pen-plotted vector portrait calibration output",
+        caption:
+          "Close-up of the pen-plotted vector portrait produced during kinematic calibration and path accuracy validation.",
+      },
+      {
+        src: "/images/projects/delta-3d-printer/delta-makerspace-workshop-session.jpg",
+        alt: "Wider collaborative testing and student supervision inside BiT Makerspace",
+        caption:
+          "Wider view of collaborative testing and student supervision inside the Bahir Dar Institute of Technology Makerspace.",
+      },
+      {
+        src: "/images/projects/delta-3d-printer/makerspace-3d-printing-team.jpg",
+        alt: "Seifu-BiT Makerspace engineering team with the locally built Delta 3D printer and campus fabrication fleet",
+        caption:
+          "Seifu-BiT Makerspace engineering team with the locally built Delta 3D printer and campus digital fabrication fleet.",
+      },
+    ],
+    proofCertIds: ["bitec-ovsi-delta-medtech", "bitec-cnc-laser-3d"],
   },
   {
     id: "turbo-ventilator",
@@ -430,6 +571,7 @@ export const projects: Project[] = [
     impact: ["Supports zero-electricity ventilation and passive energy efficiency."],
     blueprint: "turbine",
     image: "/images/projects/turbo-ventilator.jpg",
+    proofCertIds: ["bitec-turbo-ventilator"],
   },
 ];
 

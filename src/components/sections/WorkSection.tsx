@@ -7,7 +7,7 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import { ArrowUpRight, ChevronDown, FlaskConical, Sparkles } from "lucide-react";
+import { ArrowUpRight, Camera, ChevronDown, FlaskConical, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState, type PointerEvent } from "react";
 import {
@@ -16,28 +16,79 @@ import {
   projects,
   trajectoryFilters,
   type CurrentProject,
+  type FutureMilestone,
   type Project,
   type TrajectoryFilter,
 } from "@/data/portfolio";
+import type { EvidenceItem } from "@/data/evidence";
 import { useCanHover } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/client-utils";
 import ProjectBlueprint from "@/components/visuals/ProjectBlueprints";
 import ProjectSpecDrawer from "@/components/ui/ProjectSpecDrawer";
+import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 
 interface WorkSectionProps {
   /** Map of project id -> whether a real image exists in /public/images/projects/. */
   projectPhotos: Record<string, boolean>;
 }
 
-function ActiveBuildCard({ build, idx }: { build: CurrentProject; idx: number }) {
+function buildActiveEvidence(build: CurrentProject): EvidenceItem {
+  return {
+    id: `build-${build.id}`,
+    kind: "Active Lab Build",
+    status: "verified-summary",
+    title: build.title,
+    issuer: "SiT Lab · Addis Ababa, Ethiopia",
+    period: build.period,
+    summary: build.summary,
+    details: [
+      { label: "Build Code", value: build.code },
+      { label: "Status", value: `${build.status} (${build.progress}%)` },
+      { label: "Domain", value: build.domain },
+      { label: "Next Milestone", value: build.nextMilestone },
+      { label: "Tools", value: build.tools.join(" · ") },
+    ],
+    verificationNote:
+      "Active in-progress laboratory initiative supervised by Fasil at SiT. Public photos and bench-test outcomes will be added once milestones are cleared.",
+  };
+}
+
+function buildFutureEvidence(milestone: FutureMilestone): EvidenceItem {
+  return {
+    id: `future-${milestone.id}`,
+    kind: "Future Horizon",
+    status: "verified-summary",
+    title: milestone.title,
+    issuer: "Roadmap · Fasil Tariku Wondafrash",
+    period: milestone.tag,
+    summary: milestone.summary,
+    details: [
+      { label: "Horizon Code", value: milestone.code },
+      { label: "Stage", value: milestone.tag },
+      { label: "Domain", value: milestone.domain },
+    ],
+    verificationNote:
+      "Strategic future direction rather than a completed build. As work begins, it graduates to Chapter 02 (Building Now) and then Chapter 01 (Built).",
+  };
+}
+
+function ActiveBuildCard({
+  build,
+  idx,
+  onInspect,
+}: {
+  build: CurrentProject;
+  idx: number;
+  onInspect: (item: EvidenceItem) => void;
+}) {
   const [expanded, setExpanded] = useState(false);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0.92, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
       className="relative"
     >
       {/* Active pulsing beacon node on rail */}
@@ -107,6 +158,15 @@ function ActiveBuildCard({ build, idx }: { build: CurrentProject; idx: number })
 
             <button
               type="button"
+              onClick={() => onInspect(buildActiveEvidence(build))}
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/80 transition-colors hover:text-teal"
+            >
+              <span>Build Brief</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-teal" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
               className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-teal transition-colors hover:text-ink"
@@ -170,6 +230,7 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
   const [filter, setFilter] = useState<TrajectoryFilter>("All Trajectory");
   const [hovered, setHovered] = useState<Project | null>(null);
   const [selected, setSelected] = useState<Project | null>(null);
+  const [evidence, setEvidence] = useState<EvidenceItem | null>(null);
   const canHover = useCanHover();
   const reduce = useReducedMotion();
 
@@ -352,6 +413,12 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
                         <span className="font-mono text-[11px] text-teal">
                           {project.keyMetric}
                         </span>
+                        {project.gallery && project.gallery.length > 0 && (
+                          <span className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-full border border-teal/30 bg-teal/[0.07] px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-teal">
+                            <Camera className="h-2.5 w-2.5" />
+                            {project.gallery.length} Photos
+                          </span>
+                        )}
                       </div>
 
                       <div className="col-span-2 flex flex-col items-end gap-1 text-right font-mono text-[11px] text-muted">
@@ -374,7 +441,7 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
                     onClick={() => setSelected(project)}
                     className="group relative overflow-hidden rounded-2xl border border-hairline bg-card text-left transition-all active:scale-[0.99]"
                   >
-                    <div className="overflow-hidden border-b border-hairline bg-obsidian">
+                    <div className="relative overflow-hidden border-b border-hairline bg-obsidian">
                       {projectPhotos[project.id] ? (
                         <div className="relative aspect-[4/3] w-full">
                           <Image
@@ -382,11 +449,17 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
                             alt={project.title}
                             fill
                             sizes="(max-width: 640px) 100vw, 50vw"
-                            className="object-cover"
+                            className="object-contain p-1.5"
                           />
                         </div>
                       ) : (
                         <ProjectBlueprint kind={project.blueprint} tone="dark" />
+                      )}
+                      {project.gallery && project.gallery.length > 0 && (
+                        <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-obsidian/85 px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-snow backdrop-blur-xs">
+                          <Camera className="h-2.5 w-2.5 text-teal-bright" />
+                          {project.gallery.length} Photos
+                        </span>
                       )}
                     </div>
                     <div className="p-5">
@@ -454,7 +527,12 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
 
               <div className="space-y-5">
                 {currentProjects.map((build, idx) => (
-                  <ActiveBuildCard key={build.id} build={build} idx={idx} />
+                  <ActiveBuildCard
+                    key={build.id}
+                    build={build}
+                    idx={idx}
+                    onInspect={setEvidence}
+                  />
                 ))}
               </div>
             </div>
@@ -481,13 +559,13 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
               />
 
               {/* Chapter label */}
-              <div className="relative mb-8 flex flex-wrap items-center gap-3 opacity-70">
+              <div className="relative mb-8 flex flex-wrap items-center gap-3 opacity-85">
                 <span
                   aria-hidden
                   className="absolute -left-5 top-0.5 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-dashed border-muted bg-paper sm:-left-7"
                 />
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink/75">
+                  <Sparkles className="h-3.5 w-3.5 text-teal" />
                   Chapter 03 · Future Pathway — On the Horizon
                 </span>
               </div>
@@ -495,47 +573,50 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 {futurePathway.map((milestone, idx) => {
                   const defaultOpacity =
-                    idx === 0 ? "opacity-55" : idx === 1 ? "opacity-50" : "opacity-45";
+                    idx === 0 ? "opacity-90" : idx === 1 ? "opacity-85" : "opacity-80";
                   return (
                     <motion.article
                       key={milestone.id}
-                      initial={{ opacity: 0, y: 14 }}
+                      initial={{ opacity: 0.92, y: 12 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: "some" }}
-                      transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                       className="relative"
                     >
                       {/* Hollow dashed node on first item */}
                       {idx === 0 && (
                         <span
                           aria-hidden
-                          className="absolute -left-5 top-7 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-dashed border-muted/70 bg-paper sm:-left-7"
+                          className="absolute -left-5 top-7 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-dashed border-muted bg-paper sm:-left-7"
                         />
                       )}
-                      <div
+                      <button
+                        type="button"
+                        onClick={() => setEvidence(buildFutureEvidence(milestone))}
                         className={cn(
-                          "flex h-full flex-col justify-between rounded-2xl border border-dashed border-ink/25 bg-card/50 p-6 backdrop-blur-[2px] transition-all duration-300 hover:border-teal/50 hover:bg-card/85 hover:opacity-90",
+                          "group flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border border-dashed border-ink/30 bg-card/75 p-6 text-left backdrop-blur-[2px] transition-all duration-300 hover:border-teal/60 hover:bg-card hover:opacity-100 hover:shadow-[0_16px_36px_-22px_rgba(13,148,136,0.28)]",
                           defaultOpacity,
                         )}
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                             <span>{milestone.code}</span>
-                            <span className="rounded-full border border-dashed border-ink/20 px-2.5 py-0.5 text-[9px] tracking-[0.14em]">
+                            <span className="rounded-full border border-dashed border-ink/25 bg-paper/70 px-2.5 py-0.5 text-[9px] tracking-[0.14em] text-ink/75">
                               {milestone.tag}
                             </span>
                           </div>
-                          <h4 className="mt-4 text-lg font-medium leading-snug tracking-tight text-ink">
+                          <h4 className="mt-4 text-lg font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-teal">
                             {milestone.title}
                           </h4>
                           <p className="mt-2.5 text-sm leading-relaxed text-muted">
                             {milestone.summary}
                           </p>
                         </div>
-                        <p className="mt-5 border-t border-dashed border-hairline pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                          {milestone.domain}
-                        </p>
-                      </div>
+                        <div className="mt-5 flex items-center justify-between border-t border-dashed border-hairline pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                          <span>{milestone.domain}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-teal opacity-70 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                        </div>
+                      </button>
                     </motion.article>
                   );
                 })}
@@ -560,13 +641,13 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
           >
             <div className="relative">
               {projectPhotos[hovered.id] ? (
-                <div className="relative aspect-[4/3] w-full">
+                <div className="relative aspect-[4/3] w-full bg-obsidian">
                   <Image
                     src={hovered.image}
                     alt=""
                     fill
                     sizes="360px"
-                    className="object-cover"
+                    className="object-contain p-1.5"
                   />
                 </div>
               ) : (
@@ -576,7 +657,9 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
                 <span>
                   {hovered.index} · {hovered.shortTitle}
                 </span>
-                <span className="text-teal-bright">Open Spec →</span>
+                <span className="text-teal-bright">
+                  {hovered.gallery?.length ? `${hovered.gallery.length} Photos →` : "Open Spec →"}
+                </span>
               </div>
             </div>
           </motion.div>
@@ -590,6 +673,9 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
         onClose={() => setSelected(null)}
         onNavigate={handleNavigate}
       />
+
+      {/* Evidence & Proof Drawer for Active Builds & Future Horizon milestones */}
+      <EvidenceDrawer item={evidence} onClose={() => setEvidence(null)} />
     </section>
   );
 }

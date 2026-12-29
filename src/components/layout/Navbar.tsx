@@ -55,7 +55,12 @@ export default function Navbar() {
     };
   }, [open]);
 
-  if (pathname?.startsWith("/cv") || pathname?.startsWith("/admin") || pathname?.startsWith("/updates")) {
+  if (
+    pathname?.startsWith("/cv") ||
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/updates") ||
+    pathname?.startsWith("/projects")
+  ) {
     return null;
   }
 
@@ -182,6 +187,7 @@ export default function Navbar() {
                 <nav className="mt-8 flex flex-col gap-3" aria-label="Drawer navigation">
                   {[
                     { label: "Home", href: "#top" },
+                    { label: "Projects", href: "#engineering-projects" },
                     { label: "Trajectory", href: "#work" },
                     { label: "Experience", href: "#journey" },
                     { label: "Toolkit", href: "#toolkit" },

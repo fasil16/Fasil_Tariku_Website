@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/schematics/interactive_schematic.dart';
+import 'flagship_project_screen.dart';
 import 'project_spec_sheet.dart';
 
 /// Centerpiece Engineering Trajectory Timeline:
@@ -265,8 +266,114 @@ class _TrajectoryTabState extends State<TrajectoryTab>
             ),
             const SizedBox(height: 22),
 
-            // ── CHAPTER 1: BUILT & DEPLOYED ──
+            // ── FLAGSHIP R&D PROTOTYPES (REAL HARDWARE PHOTOS) ──
             if (showBuilt) ...[
+              _ChapterBanner(
+                label: 'FLAGSHIP R&D PROTOTYPES',
+                badge: '3 CASE STUDIES · 11 PHOTOS',
+                color: accent,
+                isDark: isDark,
+                highlightAmber: true,
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 248,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: flagshipPrototypes.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (_, idx) {
+                    final fp = flagshipPrototypes[idx];
+                    return GestureDetector(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FlagshipProjectScreen(
+                              project: fp,
+                              isDark: isDark,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        width: 248,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.card(isDark),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: accent.withAlpha(85)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Container(
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF0A0D12),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(4),
+                                      child: Image.asset(
+                                        fp.photos.first.assetPath,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      right: 6,
+                                      bottom: 6,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 7, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withAlpha(190),
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        child: Text(
+                                          '${fp.photos.length} PHOTOS',
+                                          style: AppTheme.mono(
+                                              size: 8, color: AppColors.tealBright),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'PROTOTYPE ${fp.index} · ${fp.accentLabel}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.mono(size: 8.5, color: accent),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              fp.shortTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.display(size: 16, color: ink),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '9-Section Case Study →',
+                              style: AppTheme.mono(size: 9, color: muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 22),
+
               _ChapterBanner(
                 label: 'CHAPTER 01 · BUILT & DEPLOYED',
                 badge: '6 FLAGSHIP',
@@ -323,7 +430,7 @@ class _TrajectoryTabState extends State<TrajectoryTab>
             // ── CHAPTER 3: FUTURE PATHWAY (FADED LOW TRANSPARENCY) ──
             if (showFuture) ...[
               Opacity(
-                opacity: 0.72,
+                opacity: 0.85,
                 child: _ChapterBanner(
                   label: 'CHAPTER 03 · FUTURE PATHWAY',
                   badge: 'ON THE HORIZON',
@@ -335,7 +442,7 @@ class _TrajectoryTabState extends State<TrajectoryTab>
               ...List.generate(futurePathway.length, (idx) {
                 final m = futurePathway[idx];
                 final illuminated = _illuminatedFutureId == m.id;
-                final baseAlpha = (0.46 - idx * 0.05).clamp(0.32, 0.5);
+                final baseAlpha = (0.82 - idx * 0.05).clamp(0.70, 0.85);
                 return _RailRow(
                   railColor: muted.withAlpha(((1.0 - idx * 0.25) * 140).round()),
                   dashedRail: true,
@@ -685,11 +792,55 @@ class _BuiltProjectCard extends StatelessWidget {
               tag: 'project-schematic-${project.id}',
               child: Material(
                 color: Colors.transparent,
-                child: InteractiveSchematic(
-                  kind: project.schematic,
-                  height: 150,
-                  interactive: false,
-                ),
+                child: project.photos.isNotEmpty
+                    ? Container(
+                        height: 158,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0A0D12),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border(isDark)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: Image.asset(
+                                project.photos.first.assetPath,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                            Positioned(
+                              right: 8,
+                              bottom: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withAlpha(190),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.white24),
+                                ),
+                                child: Text(
+                                  '${project.photos.length} PHOTOS',
+                                  style: AppTheme.mono(
+                                    size: 8.5,
+                                    color: AppColors.tealBright,
+                                    weight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : InteractiveSchematic(
+                        kind: project.schematic,
+                        height: 150,
+                        interactive: false,
+                      ),
               ),
             ),
             const SizedBox(height: 12),

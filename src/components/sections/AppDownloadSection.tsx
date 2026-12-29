@@ -45,10 +45,10 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
           <div className="relative grid grid-cols-1 items-center gap-12 p-7 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-14">
             {/* Left column — copy, highlights & download CTAs */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0.92, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7"
             >
               <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-teal-bright/30 bg-teal-bright/[0.08] px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-teal-bright sm:gap-2.5 sm:px-3.5 sm:text-[11px] sm:tracking-[0.14em]">
@@ -119,10 +119,10 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
 
             {/* Right column — phone mockup + scannable QR code */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0.92, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col items-center justify-center gap-5 sm:flex-row lg:col-span-5 lg:justify-end"
             >
               {/* Sleek Android phone preview */}

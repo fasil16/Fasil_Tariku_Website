@@ -62,10 +62,10 @@ export default function DispatchesSection({ items }: DispatchesSectionProps) {
           {items.map((item, idx) => (
             <motion.div
               key={item.id}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0.92, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
               className="h-full"
             >
               <DispatchCard dispatch={item} compact />

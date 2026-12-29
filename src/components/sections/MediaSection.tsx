@@ -5,7 +5,17 @@ import { ArrowUpRight, FileBadge, Play } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { CERTIFICATES_URL, communityBadges, media, type MediaItem } from "@/data/portfolio";
+import { evidenceById, type EvidenceItem } from "@/data/evidence";
 import ProjectBlueprint from "@/components/visuals/ProjectBlueprints";
+import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
+import CredentialsArchiveModal from "@/components/ui/CredentialsArchiveModal";
+
+const COMMUNITY_EVIDENCE_IDS = [
+  "community-blood",
+  "community-ecdd",
+  "community-stem",
+  "community-ppe",
+] as const;
 
 /** Thumbnail with graceful fallback to custom SVG schematic if YouTube image returns 404. */
 function MediaThumbnail({ item }: { item: MediaItem }) {
@@ -35,6 +45,9 @@ function MediaThumbnail({ item }: { item: MediaItem }) {
 }
 
 export default function MediaSection() {
+  const [selected, setSelected] = useState<EvidenceItem | null>(null);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+
   return (
     <section
       id="media"
@@ -53,7 +66,7 @@ export default function MediaSection() {
             </h2>
           </div>
 
-          {CERTIFICATES_URL && (
+          {CERTIFICATES_URL ? (
             <a
               href={CERTIFICATES_URL}
               target="_blank"
@@ -64,6 +77,16 @@ export default function MediaSection() {
               View Full Certificates Archive
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setArchiveOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-2 self-start rounded-full border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal lg:self-auto"
+            >
+              <FileBadge className="h-3.5 w-3.5 text-teal" />
+              View Full Certificates Archive (24)
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
           )}
         </div>
 
@@ -75,10 +98,10 @@ export default function MediaSection() {
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0.92, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
               className="group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card transition-all duration-300 hover:-translate-y-1 hover:border-teal/50 hover:shadow-[0_18px_40px_-20px_rgba(17,19,23,0.16)]"
             >
               <div className="relative overflow-hidden bg-obsidian">
@@ -114,24 +137,33 @@ export default function MediaSection() {
           ))}
         </div>
 
-        {/* Community Service Badges Strip */}
+        {/* Clickable Community Service Badges Strip */}
         <div className="mt-10 rounded-2xl border border-hairline bg-card p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <span className="micro shrink-0 text-muted">Community Service</span>
             <ul className="flex flex-wrap gap-2">
-              {communityBadges.map((badge) => (
-                <li
-                  key={badge}
-                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-paper px-3.5 py-1.5 font-mono text-[11px] text-ink/85"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-                  {badge}
-                </li>
-              ))}
+              {communityBadges.map((badge, idx) => {
+                const evId = COMMUNITY_EVIDENCE_IDS[idx];
+                return (
+                  <li key={badge}>
+                    <button
+                      type="button"
+                      onClick={() => evId && evidenceById[evId] && setSelected(evidenceById[evId])}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-paper px-3.5 py-1.5 font-mono text-[11px] text-ink/85 transition-colors hover:border-teal hover:bg-teal/[0.06] hover:text-teal"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+                      <span>{badge}</span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
       </div>
+
+      <EvidenceDrawer item={selected} onClose={() => setSelected(null)} />
+      <CredentialsArchiveModal open={archiveOpen} onClose={() => setArchiveOpen(false)} />
     </section>
   );
 }

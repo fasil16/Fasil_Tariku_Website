@@ -24,6 +24,18 @@ class SpecItem {
   final String value;
 }
 
+class PhotoItem {
+  const PhotoItem({
+    required this.assetPath,
+    required this.caption,
+    this.isHero = false,
+  });
+
+  final String assetPath;
+  final String caption;
+  final bool isHero;
+}
+
 class Project {
   const Project({
     required this.id,
@@ -42,6 +54,10 @@ class Project {
     required this.impact,
     required this.schematic,
     this.stage = TrajectoryStage.built,
+    this.photos = const [],
+    this.proofCertIds = const [],
+    this.verifyUrl,
+    this.verifyLabel,
   });
 
   final String id;
@@ -60,7 +76,59 @@ class Project {
   final List<String> impact;
   final SchematicKind schematic;
   final TrajectoryStage stage;
+  final List<PhotoItem> photos;
+  final List<String> proofCertIds;
+  final String? verifyUrl;
+  final String? verifyLabel;
 }
+
+class CertificateRecord {
+  const CertificateRecord({
+    required this.id,
+    required this.title,
+    required this.issuer,
+    required this.date,
+    required this.category,
+    required this.assetPath,
+    required this.caption,
+    this.verifyUrl,
+    this.verifyLabel,
+  });
+
+  final String id;
+  final String title;
+  final String issuer;
+  final String date;
+  final String category;
+  final String assetPath;
+  final String caption;
+  final String? verifyUrl;
+  final String? verifyLabel;
+
+  PhotoItem toPhotoItem() => PhotoItem(
+        assetPath: assetPath,
+        caption: '$title ($issuer, $date). $caption',
+      );
+}
+
+class EndorsementRecord {
+  const EndorsementRecord({
+    required this.name,
+    required this.role,
+    required this.organization,
+    required this.date,
+    required this.quote,
+  });
+
+  final String name;
+  final String role;
+  final String organization;
+  final String date;
+  final String quote;
+}
+
+const String openWhoVerifyUrl =
+    'https://openwho.org/verify/xopip-cazed-godyk-sopyt-ceged';
 
 /// Active Lab Build card in Chapter 2 ("Building Now at SiT").
 /// Append a new entry here to showcase another active build.
@@ -285,6 +353,13 @@ class PortfolioProfile {
       'Bahir Dar University) available upon request.';
 }
 
+const PhotoItem mscGraduationLetterPhoto = PhotoItem(
+  assetPath: 'assets/evidence/msc-graduation-letter.jpg',
+  caption:
+      'Official Registrar letter (Ref: BiT/Reg/0199/2018 · Senate No. 003/2018 E.C., Mar 26, 2026) confirming MSc in Electro Mechanical Engineering, CGPA 3.93, thesis result Very Good.',
+  isHero: true,
+);
+
 const List<MetricItem> impactMetrics = [
   MetricItem(
     value: '10 LPM / 90±3%',
@@ -362,6 +437,31 @@ const List<Project> builtProjects = [
       'Featured by Amhara Mass Media Agency (AMN).',
     ],
     schematic: SchematicKind.oxygen,
+    photos: [
+      PhotoItem(
+        assetPath: 'assets/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg',
+        caption:
+            'Sheet-metal prototype enclosure featuring an angled front instrument panel with oxygen flowmeter, display bay, and side thermal ventilation.',
+        isHero: true,
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/oxygen-concentrator-ovsi/internal-heat-exchanger-tank.jpg',
+        caption:
+            'Open rear assembly showing the blue surge/pressure tank, coiled copper cooling heat exchanger, pneumatic tubing, and slotted steel internal chassis.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/oxygen-concentrator-ovsi/internal-psa-sieve-beds.jpg',
+        caption:
+            'Internal pressure swing adsorption (PSA) assembly highlighting the twin aluminum sieve columns, pneumatic manifold, and collaborative University of Cambridge / BiTec build hardware.',
+      ),
+    ],
+    proofCertIds: [
+      'bit-ovsi-confirmation',
+      'openwho-respiratory-2023',
+      'bitec-ovsi-delta-medtech',
+    ],
+    verifyUrl: openWhoVerifyUrl,
+    verifyLabel: 'Verify Live on OpenWHO',
   ),
   Project(
     id: 'covid-ppe',
@@ -393,6 +493,30 @@ const List<Project> builtProjects = [
       'Demonstrated makerspaces as rapid-response public health assets.',
     ],
     schematic: SchematicKind.ppe,
+    photos: [
+      PhotoItem(
+        assetPath: 'assets/images/projects/covid-19-ppe/bit-bdu-face-shield-kit.jpg',
+        caption:
+            'Locally produced BiT-BDU medical face shield components showing the precision-cut clear protective visor, forehead cushioning foam strip, and elastic headband assembly.',
+        isHero: true,
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/covid-19-ppe/bit-bdu-visor-engraving.jpg',
+        caption:
+            'Close-up of the laser-cut and engraved clear medical face shield visor carrying the Amharic shield mark (ጋሻ) and BiT-BDU branding.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/covid-19-ppe/3d-printed-mask-assembled.jpg',
+        caption:
+            '3D-printed reusable protective respirator mask prototype featuring an ergonomic sealing gasket and ventilated front filter grille.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/covid-19-ppe/3d-printed-mask-filter-assembly.jpg',
+        caption:
+            'Internal filter compartment of the 3D-printed reusable mask showing replaceable filter media and snap-fit retainer grille.',
+      ),
+    ],
+    proofCertIds: ['bitec-covid-ppe'],
   ),
   Project(
     id: 'assistive-suite',
@@ -431,6 +555,7 @@ const List<Project> builtProjects = [
       'Stethoscope segment featured on Ethiopian broadcast media.',
     ],
     schematic: SchematicKind.assistive,
+    proofCertIds: ['bitec-ovsi-delta-medtech', 'icast-2021-digital-scale'],
   ),
   Project(
     id: 'cnc-pcb-mill',
@@ -462,6 +587,25 @@ const List<Project> builtProjects = [
       'Teaches machine architecture directly through an open build.',
     ],
     schematic: SchematicKind.cnc,
+    photos: [
+      PhotoItem(
+        assetPath: 'assets/images/projects/cnc-pcb-mill/full-frame-overview.jpg',
+        caption:
+            'Full three-quarter view of the locally built CNC PCB milling machine showing the structural frame, linear rails, leadscrew drive, MDF workbed, Z-axis rotary spindle, and operator control unit.',
+        isHero: true,
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/cnc-pcb-mill/controller-pcb-mill-enclosure.jpg',
+        caption:
+            'Close-up of the clear acrylic "PCB MILL" protective controller enclosure, CNC driver wiring, gantry stepper motor, and manual control switches.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/cnc-pcb-mill/estop-and-z-axis-detail.jpg',
+        caption:
+            'Low-angle detail of the industrial emergency stop switch, three-button operator interface, and 3D-printed Z-axis spindle carriage.',
+      ),
+    ],
+    proofCertIds: ['bitec-cnc-laser-3d'],
   ),
   Project(
     id: 'delta-printer',
@@ -493,6 +637,45 @@ const List<Project> builtProjects = [
       'Serves as a hands-on kinematics teaching platform.',
     ],
     schematic: SchematicKind.delta,
+    photos: [
+      PhotoItem(
+        assetPath: 'assets/images/projects/delta-3d-printer/delta-live-test-demo.jpg',
+        caption:
+            'Live motion and plotting verification of the locally built Delta-type 3D printer at Seifu-BiT Makerspace alongside the control workstation and RAMPS/LCD electronics.',
+        isHero: true,
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/delta-3d-printer/delta-standalone-frame.jpg',
+        caption:
+            'Full standalone structural view showing the triangular frame, linear guide rods, green 3D-printed corner joints, orange delta carriages, effector platform, and circular build bed.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/delta-3d-printer/delta-kinematics-design-sketch.jpg',
+        caption:
+            'Original hand-drawn Delta Printer Design engineering calculations detailing front/top kinematic geometry, carriage & effector offsets, stability parameters, and RAMPS (X, Y, Z) tower axis mapping.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/delta-3d-printer/delta-overhead-effector-plotting.jpg',
+        caption:
+            'Top-down view through the parallel delta arms capturing the pen-plotter calibration test run on the build platform.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/delta-3d-printer/delta-calibration-plot-output.jpg',
+        caption:
+            'Close-up of the pen-plotted vector portrait produced during kinematic calibration and path accuracy validation.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/delta-3d-printer/delta-makerspace-workshop-session.jpg',
+        caption:
+            'Wider view of collaborative testing and student supervision inside the Bahir Dar Institute of Technology Makerspace.',
+      ),
+      PhotoItem(
+        assetPath: 'assets/images/projects/delta-3d-printer/makerspace-3d-printing-team.jpg',
+        caption:
+            'Seifu-BiT Makerspace engineering team with the locally built Delta 3D printer and campus digital fabrication fleet.',
+      ),
+    ],
+    proofCertIds: ['bitec-ovsi-delta-medtech', 'bitec-cnc-laser-3d'],
   ),
   Project(
     id: 'turbo-ventilator',
@@ -520,6 +703,7 @@ const List<Project> builtProjects = [
     collaborators: ['Nifas Green Energy'],
     impact: ['Advocates zero-electricity passive ventilation efficiency.'],
     schematic: SchematicKind.turbine,
+    proofCertIds: ['bitec-turbo-ventilator'],
   ),
 ];
 
@@ -809,4 +993,552 @@ const List<String> communityBadges = [
   'ECDD Disability-Inclusive Business Trainer',
   'Free Grades 7–10 Arduino STEM Mentor',
   '2,000+ COVID-19 PPE Coordinator',
+];
+
+const List<CertificateRecord> verifiedCertificates = [
+  CertificateRecord(
+    id: 'bruh-2023-winner',
+    title: 'Bruh-Ethiopia 2023 Innovative Business Idea Competition — Winner',
+    issuer: 'MoLS · EDI Ethiopia · Mastercard Foundation',
+    date: 'June 5–19, 2023',
+    category: 'Awards & Grants',
+    assetPath: 'assets/evidence/certificates/bruh-ethiopia-2023-winner.jpg',
+    caption: 'National Winner certificate (\$5,000 USD prize).',
+  ),
+  CertificateRecord(
+    id: 'bruh-2023-bootcamp',
+    title: 'Bruh-Ethiopia 2023 — 17-Day Innovation Bootcamp',
+    issuer: 'MoLS · EDI Ethiopia · Mastercard Foundation',
+    date: 'June 5–21, 2023',
+    category: 'Awards & Grants',
+    assetPath: 'assets/evidence/certificates/bruh-ethiopia-2023-bootcamp.jpg',
+    caption: '17-day Entrepreneurship, Prototype Development & Pitching bootcamp.',
+  ),
+  CertificateRecord(
+    id: 'awash-tatariwochu-r1',
+    title: 'Awash Bank "Tatariwochu" Training — Round 1',
+    issuer: 'Awash Bank',
+    date: '2022',
+    category: 'Awards & Grants',
+    assetPath: 'assets/evidence/certificates/awash-tatariwochu-round1.jpg',
+    caption: 'Business Development Training of Tatariwochu Competition.',
+  ),
+  CertificateRecord(
+    id: 'awash-tatariwochu-r2',
+    title: 'Awash Bank "Tatariwochu" Training — Round 2',
+    issuer: 'Awash Bank',
+    date: 'Nov 24–26, 2022',
+    category: 'Awards & Grants',
+    assetPath: 'assets/evidence/certificates/awash-tatariwochu-round2.jpg',
+    caption: '2nd Round Business Development Training recognition.',
+  ),
+  CertificateRecord(
+    id: 'bit-ovsi-confirmation',
+    title: 'Official BiT-BDU Confirmation — OVSI Research Project',
+    issuer: 'Office of Deputy Scientific Director, BiT-BDU',
+    date: 'Feb 27 / May 1, 2023',
+    category: 'Engineering & MedTech',
+    assetPath: 'assets/evidence/certificates/bit-ovsi-confirmation-letter.jpg',
+    caption: 'Confirms Ref. 6090/406: 10 LPM, 90±3% O₂, 110–260V, Cambridge & BiT testing.',
+  ),
+  CertificateRecord(
+    id: 'openwho-respiratory-2023',
+    title: 'WHO / OpenWHO — COVID-19 Respiratory Equipment',
+    issuer: 'World Health Organization',
+    date: 'June 27, 2023',
+    category: 'Engineering & MedTech',
+    assetPath: 'assets/evidence/certificates/openwho-covid19-respiratory-2023.jpg',
+    caption: '100% completion of WHO Health Emergencies respiratory equipment materials.',
+    verifyUrl: openWhoVerifyUrl,
+    verifyLabel: 'Verify Live on OpenWHO',
+  ),
+  CertificateRecord(
+    id: 'bitec-ovsi-delta-medtech',
+    title: 'BiTec — Oxygen Concentrator, Delta 3D Printer & MedTech',
+    issuer: 'BiTec / BiT Makerspace — BDU',
+    date: 'October 10, 2021',
+    category: 'Engineering & MedTech',
+    assetPath: 'assets/evidence/certificates/bitec-ovsi-delta-medtech.jpg',
+    caption: 'Recognition for OVSI, Delta 3D printer, digital scale & thermometer.',
+  ),
+  CertificateRecord(
+    id: 'bitec-covid-ppe',
+    title: 'BiTec — Hospital Face Shields & Masks (COVID-19)',
+    issuer: 'BiTec / BiT Makerspace — BDU',
+    date: 'October 10, 2021',
+    category: 'Engineering & MedTech',
+    assetPath: 'assets/evidence/certificates/bitec-covid-ppe-participation.jpg',
+    caption: 'Participation certificate for hospital PPE production.',
+  ),
+  CertificateRecord(
+    id: 'bitec-cnc-laser-3d',
+    title: 'BiTec — CNC Laser, 3D Printers & CNC Router',
+    issuer: 'BiTec / BiT Makerspace — BDU',
+    date: 'October 10, 2021',
+    category: 'Engineering & MedTech',
+    assetPath: 'assets/evidence/certificates/bitec-cnc-3d-laser-recognition.jpg',
+    caption: 'Recognition for operating CNC Laser, 3D Printers & CNC Router.',
+  ),
+  CertificateRecord(
+    id: 'bitec-turbo-ventilator',
+    title: 'BiTec — Turbo Ventilator (Nifas) Group',
+    issuer: 'BiTec / BiT Makerspace — BDU',
+    date: 'January 31, 2022',
+    category: 'Engineering & MedTech',
+    assetPath: 'assets/evidence/certificates/bitec-turbo-ventilator-nifas.jpg',
+    caption: 'Incubation & prototyping recognition for Turbo Ventilator (Nifas).',
+  ),
+  CertificateRecord(
+    id: 'icast-2021-digital-scale',
+    title: 'ICAST-2021 Exhibition — "Digital Scale"',
+    issuer: 'BiT-BDU · EAI ICAST-2021',
+    date: 'August 27–29, 2021',
+    category: 'Engineering & MedTech',
+    assetPath: 'assets/evidence/certificates/icast-2021-digital-scale.jpg',
+    caption: '9th International Conference on Advancements of Science & Technology.',
+  ),
+  CertificateRecord(
+    id: 'fao-un-tot-2023',
+    title: 'FAO-UN — Agri-entrepreneurship & Venture Design Trainer',
+    issuer: 'FAO-UN · BiT-BDU',
+    date: 'Dec 13–16, 2023',
+    category: 'UN / EU / GIZ ToT',
+    assetPath: 'assets/evidence/certificates/fao-un-agri-entrepreneurship-tot.jpg',
+    caption: 'Trainer appreciation for Agri-entrepreneurship & Venture Design.',
+  ),
+  CertificateRecord(
+    id: 'eu-bic-tot-2022',
+    title: 'EU / BIC Ethiopia — Agri-tech Incubation ToT',
+    issuer: 'European Union · BIC Ethiopia · adelphi',
+    date: 'Oct 17–20, 2022',
+    category: 'UN / EU / GIZ ToT',
+    assetPath: 'assets/evidence/certificates/eu-bic-ethiopia-tot-2022.jpg',
+    caption: '4-day ToT on Agri-tech & Agri-business Enterprise Incubation.',
+  ),
+  CertificateRecord(
+    id: 'giz-step-abic-2024',
+    title: 'GIZ / Ethio-German STEP — ABIC 2024',
+    issuer: 'GIZ · MoLS · R&D Group · GrowthAfrica',
+    date: 'Apr 30 – May 2, 2024',
+    category: 'UN / EU / GIZ ToT',
+    assetPath: 'assets/evidence/certificates/giz-step-abic-2024.jpg',
+    caption: 'Applied entrepreneurship delivery training.',
+  ),
+  CertificateRecord(
+    id: 'seed-cohort5-branding',
+    title: 'SEED Cohort 5 — Branding & Digital Media Trainer',
+    issuer: 'Mastercard Foundation · EDI · Orbit Innovation Hub',
+    date: 'Cohort 5',
+    category: 'UN / EU / GIZ ToT',
+    assetPath: 'assets/evidence/certificates/seed-cohort5-branding-media.jpg',
+    caption: 'Trainer & Consultant in Branding & Digital Media.',
+  ),
+  CertificateRecord(
+    id: 'abic-giz-lab-supervision',
+    title: 'ABIC-GIZ & BiTec Innovation Lab Support',
+    issuer: 'BiT-BDU · BiTec · ABIC-GIZ',
+    date: '2014 E.C.',
+    category: 'UN / EU / GIZ ToT',
+    assetPath: 'assets/evidence/certificates/abic-giz-lab-supervision.jpg',
+    caption: 'Amharic appreciation certificate for lab supervision & technical support.',
+  ),
+  CertificateRecord(
+    id: 'bdu60-startups-mentorship',
+    title: 'BDU60 Startups Mentorship & Incubation',
+    issuer: 'BiTec · Seifu-BiT Makerspace — BDU',
+    date: 'BDU 60th Anniversary',
+    category: 'Mentorship & Conferences',
+    assetPath: 'assets/evidence/certificates/bdu60-startups-mentorship.jpg',
+    caption: 'Assisting & mentoring BDU60 startups incubated at BiTec.',
+  ),
+  CertificateRecord(
+    id: 'gew-2022-organizer-designer',
+    title: 'GEW2022 — Organizer & Graphics Designer',
+    issuer: 'Bahir Dar University President · GEW',
+    date: 'Nov 15–16, 2022',
+    category: 'Mentorship & Conferences',
+    assetPath: 'assets/evidence/certificates/gew-2022-organizer-designer.jpg',
+    caption: 'Signed by Firew Tegegne (PhD), President of BDU.',
+  ),
+  CertificateRecord(
+    id: 'eihg-2022-facilitator',
+    title: 'EIHG2022 — Facilitator',
+    issuer: 'BiTec · BiT-BDU',
+    date: 'Sep 30 – Oct 1, 2022',
+    category: 'Mentorship & Conferences',
+    assetPath: 'assets/evidence/certificates/eihg-2022-facilitator.jpg',
+    caption: 'Ethiopian Innovation Hub Gathering 2022 facilitation.',
+  ),
+  CertificateRecord(
+    id: 'icast-2022-organizing',
+    title: 'ICAST-2022 — Organizing Committee',
+    issuer: 'BiT-BDU · EAI ICAST-2022',
+    date: 'Nov 4–6, 2022',
+    category: 'Mentorship & Conferences',
+    assetPath: 'assets/evidence/certificates/icast-2022-organizing-committee.jpg',
+    caption: 'Poster & Exhibition Organizing Committee member.',
+  ),
+  CertificateRecord(
+    id: 'mint-undp-science-cafe',
+    title: 'MinT & UNDP — Bahir Dar Science Café Exhibition',
+    issuer: 'MinT · UNDP',
+    date: 'Aug 19–21, 2022',
+    category: 'Mentorship & Conferences',
+    assetPath: 'assets/evidence/certificates/mint-undp-science-cafe-2022.jpg',
+    caption: 'Innovation & technology exhibition and workshop participation.',
+  ),
+  CertificateRecord(
+    id: 'dot-startup-2018',
+    title: 'DOT Start Up! Programme & Coaching',
+    issuer: 'Digital Opportunity Trust (DOT)',
+    date: 'July 2–6, 2018',
+    category: 'Mentorship & Conferences',
+    assetPath: 'assets/evidence/certificates/dot-startup-programme-2018.jpg',
+    caption: 'Completed DOT Start Up! entrepreneurship programme.',
+  ),
+  CertificateRecord(
+    id: 'tvet-level-1-2019',
+    title: 'Federal TVET Level I — Automotive Servicing',
+    issuer: 'Ethiopian Federal TVET Agency',
+    date: 'Sept 30, 2019',
+    category: 'Vocational',
+    assetPath: 'assets/evidence/certificates/tvet-level-1-automotive-2019.jpg',
+    caption: 'Automotive Engine & Electrical/Electronics Servicing (serials redacted).',
+  ),
+  CertificateRecord(
+    id: 'tvet-level-2-2020',
+    title: 'Federal TVET Level II — Automotive Engine Servicing',
+    issuer: 'Ethiopian Federal TVET Agency',
+    date: 'Nov 26, 2020',
+    category: 'Vocational',
+    assetPath: 'assets/evidence/certificates/tvet-level-2-automotive-2020.jpg',
+    caption: 'Automotive Engine Servicing Level II (serials redacted).',
+  ),
+];
+
+List<CertificateRecord> certsByIds(List<String> ids) =>
+    ids
+        .map((id) => verifiedCertificates.where((c) => c.id == id))
+        .expand((m) => m)
+        .toList();
+
+const List<EndorsementRecord> endorsementList = [
+  EndorsementRecord(
+    name: 'Prof. Seifu Admassu Tilahun',
+    role: 'Professor of Hydrology & Former Scientific Director',
+    organization: 'Bahir Dar Institute of Technology (BiT-BDU)',
+    date: 'Dec 12, 2023',
+    quote:
+        'Fasil, along with his dedicated team, embarked on the development of an Oxygen concentrator device during the challenging times of the COVID-19 pandemic in 2020. Their remarkable work not only caught the attention of various higher officials but also drew visits from personnel and staff at the university, regional, and national administrative levels. His commitment to medical apparatus projects is evident, and under my guidance and provision, he successfully designed and constructed a CNC PCB Milling machine.',
+  ),
+  EndorsementRecord(
+    name: 'Henok Mebratie Mesfin',
+    role: 'Former Instructor (FMIE-BiT) & Manager',
+    organization: 'Lik3D Digital Manufacturing P.L.C. · BiT-BDU',
+    date: 'Official Letter',
+    quote:
+        'In 2020, he played an important engineering role in the development of a Portable Medical Oxygen Concentrator through a collaborative international project. He contributed to the mechanical design, system assembly, and testing of the device. In addition, Fasil independently designed and built a CNC PCB milling machine for campus prototyping. More importantly, he has proven that he can successfully design and implement electromechanical systems, even in resource-limited environments.',
+  ),
+];
+
+class FlagshipPrototype {
+  const FlagshipPrototype({
+    required this.index,
+    required this.slug,
+    required this.title,
+    required this.shortTitle,
+    required this.accentLabel,
+    required this.intro,
+    required this.tags,
+    required this.photos,
+    required this.overview,
+    required this.problem,
+    required this.architectureFlow,
+    required this.howItWorks,
+    required this.hardware,
+    required this.software,
+    required this.features,
+    required this.applications,
+    this.experimentalNote,
+  });
+
+  final String index;
+  final String slug;
+  final String title;
+  final String shortTitle;
+  final String accentLabel;
+  final String intro;
+  final List<String> tags;
+  final List<PhotoItem> photos;
+  final String overview;
+  final String problem;
+  final List<String> architectureFlow;
+  final List<String> howItWorks;
+  final List<String> hardware;
+  final List<String> software;
+  final List<String> features;
+  final List<String> applications;
+  final String? experimentalNote;
+}
+
+const List<FlagshipPrototype> flagshipPrototypes = [
+  FlagshipPrototype(
+    index: '01',
+    slug: 'ai-colour-mixing-machine',
+    title: 'AI-Based Automatic Colour-Mixing Machine',
+    shortTitle: 'Colour-Mixing Machine',
+    accentLabel: 'CHROMATIC PRECISION',
+    intro:
+        'Automated architectural paint-tinting prototype translating RGB/HEX colour input into controlled multi-channel pigment dispensing via ESP32 and HX711 load-cell feedback.',
+    tags: [
+      'ESP32',
+      'Gravimetric Dosing',
+      'HX711 Load Cell',
+      'CMYK Hardware',
+      'TCS3200 (Experimental)',
+    ],
+    photos: [
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/colour-mixing-machine/front-cmyk-dosing.jpg',
+        caption:
+            'Front assembly showing the four orange C, M, Y, K dosing reservoirs, curved dispensing nozzles, and circular gravimetric weighing platform.',
+        isHero: true,
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/colour-mixing-machine/side-manifold-weighing.jpg',
+        caption:
+            'Side profile highlighting the "Color Dosing Machine" enclosure, dispensing manifold alignment, and load-cell base.',
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/colour-mixing-machine/side-switch-enclosure.jpg',
+        caption:
+            'Opposite side profile showing the enclosure switch panel, port access, and vertical alignment with the weighing platform.',
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/colour-mixing-machine/rear-enclosure-ventilation.jpg',
+        caption:
+            'Rear 3D-printed enclosure with honeycomb ventilation panels housing the control electronics and pumping hardware.',
+      ),
+    ],
+    overview:
+        'Functional R&D prototype (not a retail product) combining embedded control, multi-channel mechanical dispensing, colour processing, and closed-loop HX711 gravimetric feedback inside a four-reservoir CMYK benchtop enclosure.',
+    problem:
+        'Manual architectural paint tinting relies on estimation and repeated visual trial-and-error, while small workshops lack affordable automated dosing platforms with weight-based feedback control.',
+    architectureFlow: [
+      'RGB / HEX Input',
+      'Colour Processing',
+      'ESP32 Controller',
+      'CMYK Reservoirs & Pumps',
+      'HX711 Load-Cell Feedback',
+      'TCS3200 Sensor (Experimental)',
+    ],
+    howItWorks: [
+      'Specify target colour in RGB or HEX.',
+      'Translate digital target values into pigment dosing targets.',
+      'Tare and monitor the circular weighing platform via HX711.',
+      'Actuate pumps beneath the reservoirs to dispense through curved nozzles.',
+      'Track live mass to close the gravimetric dosing loop.',
+      'Experimental: inspect mixed sample optically via TCS3200.',
+    ],
+    hardware: [
+      'ESP32 Microcontroller',
+      '4-Channel CMYK Pigment Reservoirs (3D-printed)',
+      'Automated Pumps & Curved Dispensing Nozzles',
+      'HX711 Load-Cell Interface & Weighing Platform',
+      '3D-Printed Ventilated Honeycomb Enclosure',
+      'TCS3200 Colour Sensor (Experimental)',
+    ],
+    software: [
+      'ESP32 Embedded Firmware',
+      'RGB / HEX Colour Input Processing',
+      'HX711 Gravimetric Reading Logic',
+      '3D CAD & Additive Manufacturing',
+      'TCS3200 Optical Logic (Experimental)',
+    ],
+    features: [
+      'RGB / HEX digital colour selection',
+      'ESP32 multi-channel dosing control',
+      'Automated multi-reservoir pumping & nozzle alignment',
+      'HX711 load-cell gravimetric feedback control',
+      'TCS3200 optical colour measurement (Experimental)',
+    ],
+    applications: [
+      'Architectural paint and coating tinting R&D',
+      'Mechatronics & closed-loop dosing education',
+      'Rapid prototyping of local workshop pigment-mixing workflows',
+    ],
+    experimentalNote:
+        'The TCS3200 optical colour measurement module is explicitly classified as Experimental and is not a validated production calibration feature.',
+  ),
+  FlagshipPrototype(
+    index: '02',
+    slug: 'ai-surveillance-security-robot',
+    title: 'AI-Powered Surveillance and Security Robot',
+    shortTitle: 'AI Surveillance Robot',
+    accentLabel: 'VISION & TELEMETRY',
+    intro:
+        'Four-wheeled dual-deck mobile surveillance rover powered by Raspberry Pi 4B with CSI camera monitoring, YOLO11n real-time detection, Python motor control, and a web dashboard.',
+    tags: [
+      'Raspberry Pi 4B',
+      'YOLO11n',
+      'Python Backend',
+      'Web Dashboard',
+      'Autonomous Patrol',
+    ],
+    photos: [
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/surveillance-robot/rover-three-quarter-view.jpg',
+        caption:
+            'Three-quarter view of the 4-wheeled dual-deck surveillance rover with top-mounted camera module and CSI ribbon connection.',
+        isHero: true,
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/surveillance-robot/front-camera-motor-driver.jpg',
+        caption:
+            'Front elevation showing the dual-IR vision assembly, lower-deck motor driver module, and four-wheel drive chassis.',
+      ),
+    ],
+    overview:
+        'Functional R&D mobile robotic surveillance prototype integrating onboard Raspberry Pi 4B computing, live CSI visual monitoring, YOLO11n AI vision, Python backend control, and a browser-based operator dashboard.',
+    problem:
+        'Fixed cameras leave blind spots across changing indoor spaces, while continuous manual monitoring is demanding and intelligent mobile inspection rovers are often costly and closed-source.',
+    architectureFlow: [
+      'Dual-IR CSI Camera',
+      'Raspberry Pi 4B',
+      'YOLO11n Vision Pipeline',
+      'Python Backend',
+      'Web Operator Dashboard',
+      'Motor Driver & 4WD Chassis',
+    ],
+    howItWorks: [
+      'Stream visual frames over the CSI ribbon into Raspberry Pi 4B.',
+      'Expose live monitoring on the web-based operator dashboard.',
+      'Run YOLO11n inference for real-time object/target detection.',
+      'Switch between live monitoring, AI detection, supervised manual control, or autonomous patrol.',
+      'Drive the lower-deck motor driver powering the 4WD chassis.',
+    ],
+    hardware: [
+      'Raspberry Pi 4B Single-Board Computer',
+      'Dual-IR Camera Module & CSI Ribbon',
+      'Lower-Deck Motor Driver Module',
+      '4-Wheel Black Dual-Deck Rover Chassis',
+    ],
+    software: [
+      'YOLO11n Object Detection Model',
+      'Python Backend & Mode Orchestration',
+      'Web-Based Operator Dashboard',
+      'Embedded 4WD Motor Control',
+    ],
+    features: [
+      'Real-time camera-based visual monitoring',
+      'YOLO11n AI target detection',
+      'Supervised browser-based manual control',
+      'Autonomous patrol mode',
+      'Modular dual-deck rover architecture',
+    ],
+    applications: [
+      'Mobile indoor monitoring & lab patrol prototyping',
+      'Computer vision & embedded AI robotics education',
+      'Human-in-the-loop supervised security research',
+    ],
+  ),
+  FlagshipPrototype(
+    index: '03',
+    slug: 'cleanslice-autonomous-cleaning-robot',
+    title: 'CleanSlice: Intelligent Autonomous Floor-Cleaning Robot',
+    shortTitle: 'CleanSlice Robot',
+    accentLabel: 'TRAJECTORY & GRID',
+    intro:
+        'Autonomous floor-cleaning robotic prototype using a CAD/CAM-inspired floor-plan slicer to convert digital layouts into structured differential-drive cleaning trajectories.',
+    tags: [
+      'CAD/CAM Slicer',
+      'Trajectory Planning',
+      'Embedded Control',
+      'Stepper Motors',
+      'Autonomous Navigation',
+    ],
+    photos: [
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/cleanslice-robot/chassis-front-three-quarter.jpg',
+        caption:
+            'Two-wheeled differential-drive prototype chassis featuring 3D-printed wheels, central battery unit, and top power regulation board.',
+        isHero: true,
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/cleanslice-robot/chassis-rear-three-quarter.jpg',
+        caption:
+            'Rear three-quarter view showing white structural stepper mounts, power enclosure, and vertically mounted control board.',
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/cleanslice-robot/rear-embedded-electronics.jpg',
+        caption:
+            'Close-up of the embedded control board featuring the microcontroller, dual stepper motor drivers with heatsinks, and motor wiring harness.',
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/cleanslice-robot/top-down-drive-layout.jpg',
+        caption:
+            'Overhead view of the symmetrical dual stepper drive configuration and DC-DC power conversion stage.',
+      ),
+      PhotoItem(
+        assetPath:
+            'assets/images/projects/cleanslice-robot/floor-grid-testing.jpg',
+        caption:
+            'Top-down view of the CleanSlice mobility prototype positioned on floor grid reference lines during testing.',
+      ),
+    ],
+    overview:
+        'Functional R&D prototype (not a retail consumer appliance) integrating custom CAD/CAM-inspired path-slicing software with a two-wheeled stepper mobility platform and integrated brush/vacuum cleaning mechanisms.',
+    problem:
+        'Unstructured cleaning movement can repeatedly revisit some areas while missing others, and learners lack transparent platforms directly linking digital path generation to physical wheel motion.',
+    architectureFlow: [
+      'Digital Floor Plan',
+      'CAD/CAM Cleaning Slicer',
+      'Embedded Microcontroller',
+      'Dual Stepper Drivers',
+      'Differential-Drive Chassis',
+      'Brush & Vacuum Mechanisms',
+    ],
+    howItWorks: [
+      'Load a digital floor plan into the CAD/CAM-inspired slicer.',
+      'Generate structured, predefined cleaning trajectories.',
+      'Execute path commands on the rear microcontroller driving dual stepper drivers.',
+      'Coordinate brush and vacuum mechanisms along the planned trajectory.',
+      'Support interruption-resume state handling without losing coverage progress.',
+    ],
+    hardware: [
+      'Vertically Mounted Embedded Control Perfboard',
+      'Dual Heatsinked Stepper Motor Drivers',
+      'Symmetrical Dual Stepper Motors & 3D-Printed Wheels',
+      'Central Battery Unit & Top DC-DC Power Stage',
+      'Integrated Brush & Vacuum Cleaning Mechanisms',
+    ],
+    software: [
+      'CAD/CAM-Inspired Floor-Plan Slicer',
+      'Trajectory Generation & Predefined Patterns',
+      'Embedded Differential-Drive & Resume Firmware',
+      '3D CAD & Rapid Prototyping',
+    ],
+    features: [
+      'CAD/CAM-inspired floor-plan slicing',
+      'Direct digital-to-physical trajectory mapping',
+      'Predefined cleaning patterns & autonomous navigation',
+      'Interruption-resume functionality',
+      'Integrated brush & vacuum architecture',
+    ],
+    applications: [
+      'Autonomous indoor floor-cleaning robotics R&D',
+      'Teaching testbed linking CAD/CAM concepts and differential drive',
+      'Extensible structured surface-coverage automation platform',
+    ],
+  ),
 ];

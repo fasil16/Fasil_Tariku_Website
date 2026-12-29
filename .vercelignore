@@ -1,0 +1,7 @@
+# Exclude Flutter Android app & large binary artifacts from web deployment
+fasil_portfolio_app
+*.apk
+.env*.local
+supabase
+.github
+MISSING_PROOF_CHECKLIST.md

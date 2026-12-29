@@ -1,10 +1,92 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { skillGroups } from "@/data/portfolio";
+import { useState } from "react";
+import { engineeringProjects } from "@/data/engineeringProjects";
+import { certToPhoto, getCertsByIds } from "@/data/certificates";
+import { projects, skillGroups } from "@/data/portfolio";
+import type { EvidenceItem } from "@/data/evidence";
+import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 
-/** Clean 4-column architectural grid on light surface showcasing Fasil's multidisciplinary stack. */
+function buildSkillEvidence(skill: string, groupTitle: string, groupCode: string): EvidenceItem {
+  const token = skill.toLowerCase().split(/[ (/]/)[0];
+
+  const matchedFlagship = engineeringProjects.filter((p) => {
+    const hay = [
+      p.title,
+      p.intro,
+      ...p.domainTags,
+      ...p.hardwareComponents.map((h) => h.name),
+      ...p.softwareAndTech.map((s) => s.name),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return token.length > 2 && hay.includes(token);
+  });
+
+  const matchedBuilt = projects.filter((p) => {
+    const hay = [p.title, p.summary, p.solution, ...p.specs.map((s) => `${s.label} ${s.value}`)]
+      .join(" ")
+      .toLowerCase();
+    return token.length > 2 && hay.includes(token);
+  });
+
+  const links = matchedFlagship.map((p) => ({
+    label: `View ${p.shortTitle} Case Study`,
+    url: `/projects/${p.slug}`,
+    external: false,
+  }));
+
+  const details = [
+    { label: "Domain", value: `${groupTitle} (${groupCode})` },
+    {
+      label: "Flagship Prototypes",
+      value: matchedFlagship.length
+        ? matchedFlagship.map((p) => p.shortTitle).join(" · ")
+        : "Cross-project toolkit capability",
+    },
+    {
+      label: "Portfolio Builds",
+      value: matchedBuilt.length
+        ? matchedBuilt.map((p) => p.shortTitle).join(" · ")
+        : "Applied across labs, teaching & mentoring",
+    },
+  ];
+
+  const isFab = groupCode === "FAB-02" && ["cnc", "3d", "laser"].some((k) => token.includes(k));
+  const isDesign = groupCode === "VIS-03";
+  const isVenture = groupCode === "VEN-04";
+  const documents = isFab
+    ? getCertsByIds(["bitec-cnc-laser-3d", "bitec-ovsi-delta-medtech"]).map(certToPhoto)
+    : isDesign
+      ? getCertsByIds(["seed-cohort5-branding", "gew-2022-organizer-designer"]).map(certToPhoto)
+      : isVenture
+        ? getCertsByIds(["fao-un-tot-2023", "eu-bic-tot-2022", "giz-step-abic-2024", "bdu60-startups-mentorship"]).map(certToPhoto)
+        : undefined;
+
+  return {
+    id: `skill-${skill}`,
+    kind: "Toolkit",
+    status: documents ? "verified-document" : matchedFlagship.length > 0 || matchedBuilt.length > 0 ? "verified-media" : "verified-summary",
+    title: skill,
+    issuer: `${groupTitle} · Fasil Tariku Wondafrash`,
+    period: "Active Capability",
+    summary: `Applied ${skill} across hands-on engineering prototypes, laboratory operations, academic teaching, or venture coaching documented in this portfolio.`,
+    details,
+    ...(documents ? { documents } : {}),
+    links: links.length ? links : [{ label: "Open Engineering Projects", url: "#engineering-projects", external: false }],
+    verificationNote: documents
+      ? "Backed by official recognition and ToT certificates attached below."
+      : matchedFlagship.length > 0
+        ? "Linked directly to documented prototype case studies featuring authentic hardware photographs."
+        : "Documented as part of Fasil's multidisciplinary engineering, makerspace, creative, and venture toolkit.",
+  };
+}
+
+/** Clean 4-column architectural grid on light surface with clickable capability proof pills. */
 export default function ToolkitSection() {
+  const [selected, setSelected] = useState<EvidenceItem | null>(null);
+
   return (
     <section
       id="toolkit"
@@ -24,7 +106,7 @@ export default function ToolkitSection() {
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted">
             Mechanical engineering, digital fabrication, visual communication and venture building
-            under one roof.
+            under one roof. Click any capability to inspect related work.
           </p>
         </div>
 
@@ -32,10 +114,10 @@ export default function ToolkitSection() {
           {skillGroups.map((group, idx) => (
             <motion.div
               key={group.code}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0.92, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
               className={`flex flex-col p-6 sm:p-7 ${
                 idx % 2 === 1 ? "sm:border-l sm:border-hairline lg:border-l-0" : ""
               } ${idx >= 2 ? "sm:border-t sm:border-hairline lg:border-t-0" : ""}`}
@@ -48,9 +130,13 @@ export default function ToolkitSection() {
               <ul className="mb-6 mt-5 flex flex-wrap gap-2">
                 {group.skills.map((skill) => (
                   <li key={skill}>
-                    <span className="inline-block rounded-full border border-hairline bg-paper px-3 py-1.5 text-xs text-ink/85 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal hover:bg-teal hover:text-white">
+                    <button
+                      type="button"
+                      onClick={() => setSelected(buildSkillEvidence(skill, group.title, group.code))}
+                      className="inline-block cursor-pointer rounded-full border border-hairline bg-paper px-3 py-1.5 text-left text-xs text-ink/85 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal hover:bg-teal hover:text-white"
+                    >
                       {skill}
-                    </span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -61,6 +147,8 @@ export default function ToolkitSection() {
           ))}
         </div>
       </div>
+
+      <EvidenceDrawer item={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }

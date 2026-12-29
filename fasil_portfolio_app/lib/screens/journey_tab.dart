@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import '../data/portfolio_data.dart';
 import '../services/link_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/credentials_archive_sheet.dart';
+import '../widgets/proof_sheet.dart';
 
 class JourneyTab extends StatefulWidget {
   const JourneyTab({
@@ -194,7 +196,43 @@ class _JourneyTabState extends State<JourneyTab> {
         ),
         const SizedBox(height: 10),
         ...fellowshipList.map(
-          (f) => Container(
+          (f) => GestureDetector(
+            onTap: () {
+              final isOvsi = f.title.contains('OVSI');
+              final isTom = f.title.contains('TOM');
+              final isBruh = f.title.contains('Bruh');
+              final isTot = f.title.contains('ToT');
+              final certIds = isOvsi
+                  ? ['bit-ovsi-confirmation', 'openwho-respiratory-2023', 'bitec-ovsi-delta-medtech']
+                  : isBruh
+                      ? ['bruh-2023-winner', 'bruh-2023-bootcamp']
+                      : isTot
+                          ? ['fao-un-tot-2023', 'eu-bic-tot-2022', 'giz-step-abic-2024', 'seed-cohort5-branding', 'abic-giz-lab-supervision']
+                          : <String>[];
+              final proofPhotos = [
+                if (isOvsi) ...builtProjects.first.photos,
+                ...certsByIds(certIds).map((c) => c.toPhotoItem()),
+              ];
+              showProofBottomSheet(
+                context,
+                isDark: isDark,
+                kind: f.highlight ? 'Award' : 'Fellowship',
+                title: f.title,
+                subtitle: f.meta,
+                summary: f.description,
+                verificationNote: proofPhotos.isNotEmpty
+                    ? 'Verified by official scanned certificates and/or real hardware documentation attached above.'
+                    : 'Credential summary verified from CV. Certificate scan available upon direct request.',
+                photos: proofPhotos,
+                externalUrl: isOvsi
+                    ? openWhoVerifyUrl
+                    : (isTom ? 'https://youtu.be/Ic46zibPdil?t=540' : null),
+                externalLabel: isOvsi
+                    ? 'Verify Live on OpenWHO'
+                    : 'Watch 3D Stethoscope Feature (09:00)',
+              );
+            },
+            child: Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
@@ -222,6 +260,7 @@ class _JourneyTabState extends State<JourneyTab> {
               ],
             ),
           ),
+          ),
         ),
         const SizedBox(height: 20),
 
@@ -240,7 +279,21 @@ class _JourneyTabState extends State<JourneyTab> {
           child: Column(
             children: List.generate(educationList.length, (i) {
               final ed = educationList[i];
-              return Container(
+              final isMsc = ed.degree.contains('MSc');
+              return InkWell(
+                onTap: () => showProofBottomSheet(
+                  context,
+                  isDark: isDark,
+                  kind: 'Education',
+                  title: ed.degree,
+                  subtitle: '${ed.school} · ${ed.period}',
+                  summary: 'Result: ${ed.result}',
+                  verificationNote: isMsc
+                      ? 'Verified by official Bahir Dar Institute of Technology Registrar letter (Ref: BiT/Reg/0199/2018).'
+                      : 'Verified from portfolio CV. Scanned graduation certificate is available on direct request (transcripts kept private).',
+                  photos: isMsc ? const [mscGraduationLetterPhoto] : const [],
+                ),
+                child: Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   border: i == 0 ? null : Border(top: BorderSide(color: border)),
@@ -252,7 +305,10 @@ class _JourneyTabState extends State<JourneyTab> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(ed.period, style: AppTheme.mono(size: 9.5, color: muted)),
-                        Text(ed.result, style: AppTheme.mono(size: 9.5, color: accent)),
+                        Text(
+                          isMsc ? '${ed.result} · LETTER' : ed.result,
+                          style: AppTheme.mono(size: 9.5, color: isMsc ? AppColors.amber : accent),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -260,6 +316,7 @@ class _JourneyTabState extends State<JourneyTab> {
                     Text(ed.school, style: TextStyle(fontSize: 12, color: muted)),
                   ],
                 ),
+              ),
               );
             }),
           ),
@@ -349,7 +406,20 @@ class _JourneyTabState extends State<JourneyTab> {
           runSpacing: 8,
           children: communityBadges
               .map(
-                (b) => Container(
+                (b) => InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => showProofBottomSheet(
+                    context,
+                    isDark: isDark,
+                    kind: 'Community',
+                    title: b,
+                    subtitle: 'Community Service & Outreach',
+                    summary:
+                        'Documented community contribution verified from Fasil Tariku Wondafrash\'s portfolio record.',
+                    verificationNote:
+                        'Supporting letters or event photos are available upon direct request.',
+                  ),
+                  child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                   decoration: BoxDecoration(
                     color: card,
@@ -372,16 +442,68 @@ class _JourneyTabState extends State<JourneyTab> {
                     ],
                   ),
                 ),
+                ),
               )
               .toList(),
         ),
-        if (certificatesUrl.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () => LinkService.open(context, certificatesUrl),
+        // Institutional Endorsements (sanitized quotes only — no private contact info)
+        const SizedBox(height: 22),
+        Text(
+          '05 · INSTITUTIONAL ENDORSEMENTS',
+          style: AppTheme.mono(size: 10, color: muted, letterSpacing: 1.4),
+        ),
+        const SizedBox(height: 10),
+        ...endorsementList.map(
+          (en) => Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '“${en.quote}”',
+                  style: TextStyle(fontSize: 12.5, height: 1.5, color: ink.withAlpha(230)),
+                ),
+                const SizedBox(height: 12),
+                Text(en.name, style: AppTheme.display(size: 14.5, color: ink)),
+                Text(en.role, style: AppTheme.mono(size: 9.5, color: accent)),
+                Text(
+                  '${en.organization} · ${en.date}',
+                  style: AppTheme.mono(size: 9, color: muted),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              side: BorderSide(color: accent.withAlpha(140)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            ),
+            onPressed: () => showCredentialsArchiveSheet(context, isDark: isDark),
             icon: Icon(Icons.verified_outlined, color: accent, size: 17),
             label: Text(
-              'View Full Certificates Archive',
+              'Verified Credentials Archive (${verifiedCertificates.length})',
+              style: AppTheme.mono(size: 10.5, color: ink),
+            ),
+          ),
+        ),
+        if (certificatesUrl.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => LinkService.open(context, certificatesUrl),
+            icon: Icon(Icons.open_in_new_rounded, color: accent, size: 16),
+            label: Text(
+              'External Certificates Link',
               style: AppTheme.mono(size: 10.5, color: ink),
             ),
           ),

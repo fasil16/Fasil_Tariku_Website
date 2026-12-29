@@ -6,6 +6,7 @@ import '../services/link_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/digital_id_card.dart';
 import '../widgets/portrait_ring.dart';
+import '../widgets/proof_sheet.dart';
 import '../widgets/schematics/interactive_schematic.dart';
 
 class ExploreTab extends StatefulWidget {
@@ -298,7 +299,51 @@ class _ExploreTabState extends State<ExploreTab> {
             separatorBuilder: (_, __) => const SizedBox(width: 10),
             itemBuilder: (context, i) {
               final m = impactMetrics[i];
-              return Container(
+              return GestureDetector(
+                onTap: () {
+                  if (i == 0) {
+                    showProofBottomSheet(
+                      context,
+                      isDark: isDark,
+                      kind: 'Impact Metric',
+                      title: 'Portable Medical Oxygen Concentrator (OVSI)',
+                      subtitle: 'CGE (UK) · University of Cambridge · BDU · 2020 – Ongoing',
+                      summary:
+                          'Co-developed medical oxygen concentrator engineered for 10 LPM, 90±3% purity, 20 PSI outlet pressure, and unstable grid conditions.',
+                      verificationNote:
+                          'Backed by 3 real hardware photographs and AMN broadcast interview.',
+                      photos: builtProjects.first.photos,
+                      externalUrl: 'https://www.youtube.com/watch?v=JT8GZiUcX8g',
+                      externalLabel: 'Watch AMN Broadcast Feature',
+                    );
+                  } else if (i == 3) {
+                    showProofBottomSheet(
+                      context,
+                      isDark: isDark,
+                      kind: 'Education',
+                      title: 'MSc in Electromechanical Engineering',
+                      subtitle: 'BiT — Bahir Dar University · 2024 – 2026',
+                      summary:
+                          'Completed all MSc graduation requirements with CGPA 3.93 and thesis result Very Good (Senate No. 003/2018 E.C., Mar 26, 2026).',
+                      verificationNote:
+                          'Official Registrar letter (Ref: BiT/Reg/0199/2018) attached below.',
+                      photos: const [mscGraduationLetterPhoto],
+                    );
+                  } else {
+                    showProofBottomSheet(
+                      context,
+                      isDark: isDark,
+                      kind: 'Impact Metric',
+                      title: m.value,
+                      subtitle: m.label,
+                      summary:
+                          'Verified portfolio highlight documented in Fasil Tariku Wondafrash\'s CV and public project records.',
+                      verificationNote:
+                          'Supporting certificate scans and documentation are available on direct request.',
+                    );
+                  }
+                },
+                child: Container(
                 width: 215,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -363,6 +408,7 @@ class _ExploreTabState extends State<ExploreTab> {
                     ),
                   ],
                 ),
+              ),
               );
             },
           ),

@@ -1,55 +1,76 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import { metrics } from "@/data/portfolio";
+import { evidenceById, type EvidenceItem } from "@/data/evidence";
 import { cn } from "@/lib/client-utils";
+import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 
-/** High-contrast monospaced proof & impact KPI strip. */
+const KPI_EVIDENCE_IDS = ["kpi-oxygen", "kpi-ppe", "kpi-bruh", "kpi-msc"] as const;
+
+/** High-contrast clickable monospaced proof & impact KPI strip. */
 export default function MetricsStrip() {
+  const [selected, setSelected] = useState<EvidenceItem | null>(null);
+
   return (
     <section
       aria-label="Key impact metrics"
       className="border-b border-hairline bg-card text-ink"
     >
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 divide-y divide-hairline sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        {metrics.map((m, i) => (
-          <motion.div
-            key={m.value}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.55, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-            className={cn(
-              "group relative flex flex-col justify-between gap-4 px-5 py-8 transition-colors hover:bg-paper/70 sm:px-8 sm:py-10",
-              // 2-col borders on tablet
-              i % 2 === 1 && "sm:border-l sm:border-hairline lg:border-l-0",
-              i >= 2 && "sm:border-t sm:border-hairline lg:border-t-0",
-            )}
-          >
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-              <span>KPI · 0{i + 1}</span>
-              <span
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover:scale-125",
-                  m.highlight ? "bg-amber" : "bg-teal",
-                )}
-              />
-            </div>
+        {metrics.map((m, i) => {
+          const evId = KPI_EVIDENCE_IDS[i];
+          const hasEvidence = Boolean(evId && evidenceById[evId]);
+          const isDocOrMedia =
+            hasEvidence && evidenceById[evId].status !== "verified-summary";
 
-            <div>
-              <p
-                className={cn(
-                  "font-mono text-2xl font-semibold tracking-tight sm:text-3xl",
-                  m.highlight ? "text-ink" : "text-ink",
-                )}
-              >
-                {m.value}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-muted sm:text-[13px]">{m.label}</p>
-            </div>
-          </motion.div>
-        ))}
+          return (
+            <motion.button
+              key={m.value}
+              type="button"
+              onClick={() => hasEvidence && setSelected(evidenceById[evId])}
+              initial={{ opacity: 0.92, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.45, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className={cn(
+                "group relative flex w-full cursor-pointer flex-col justify-between gap-4 px-5 py-8 text-left transition-colors hover:bg-paper/80 sm:px-8 sm:py-10",
+                i % 2 === 1 && "sm:border-l sm:border-hairline lg:border-l-0",
+                i >= 2 && "sm:border-t sm:border-hairline lg:border-t-0",
+              )}
+            >
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                <span>KPI · 0{i + 1}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="text-[9px] text-teal opacity-80 transition-opacity group-hover:opacity-100">
+                    {isDocOrMedia ? "Proof" : "Details"}
+                  </span>
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover:scale-125",
+                      m.highlight ? "bg-amber" : "bg-teal",
+                    )}
+                  />
+                </span>
+              </div>
+
+              <div>
+                <p className="font-mono text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-teal sm:text-3xl">
+                  {m.value}
+                </p>
+                <div className="mt-2 flex items-end justify-between gap-2">
+                  <p className="text-xs leading-relaxed text-muted sm:text-[13px]">{m.label}</p>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-teal opacity-60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                </div>
+              </div>
+            </motion.button>
+          );
+        })}
       </div>
+
+      <EvidenceDrawer item={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/portfolio_data.dart';
+import '../services/link_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/proof_sheet.dart';
 import '../widgets/schematics/interactive_schematic.dart';
 
 /// Full-screen Engineering Specification Sheet reached via Hero transition
@@ -61,19 +63,159 @@ class ProjectSpecSheet extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // Live touch-interactive Hero schematic
-          Hero(
-            tag: 'project-schematic-${project.id}',
-            child: Material(
-              color: Colors.transparent,
-              child: InteractiveSchematic(
-                kind: project.schematic,
-                height: 225,
-                interactive: true,
-                showHint: true,
+          // Real hardware hero photo OR live touch-interactive schematic
+          if (project.photos.isNotEmpty) ...[
+            Hero(
+              tag: 'project-schematic-${project.id}',
+              child: Material(
+                color: Colors.transparent,
+                child: GestureDetector(
+                  onTap: () => showPhotoLightbox(
+                    context,
+                    photos: project.photos,
+                    title: project.shortTitle,
+                  ),
+                  child: Container(
+                    height: 235,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0A0D12),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: border),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Image.asset(
+                            project.photos.first.assetPath,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        Positioned(
+                          right: 10,
+                          bottom: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withAlpha(190),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: Colors.white24),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.photo_library_outlined,
+                                    size: 12, color: AppColors.tealBright),
+                                const SizedBox(width: 5),
+                                Text(
+                                  '${project.photos.length} PHOTOS · ZOOM',
+                                  style: AppTheme.mono(
+                                    size: 9,
+                                    color: Colors.white,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 14),
+            Text(
+              'HARDWARE GALLERY (${project.photos.length} PHOTOS)',
+              style: AppTheme.mono(size: 10, color: accent, letterSpacing: 1.3),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 128,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: project.photos.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (_, idx) {
+                  final p = project.photos[idx];
+                  return GestureDetector(
+                    onTap: () => showPhotoLightbox(
+                      context,
+                      photos: project.photos,
+                      title: project.shortTitle,
+                      initialIndex: idx,
+                    ),
+                    child: Container(
+                      width: 156,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0A0D12),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Image.asset(p.assetPath, fit: BoxFit.contain),
+                          ),
+                          Positioned(
+                            left: 6,
+                            top: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withAlpha(185),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '0${idx + 1}/0${project.photos.length}',
+                                style: AppTheme.mono(
+                                  size: 8.5,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'INTERACTIVE BLUEPRINT SCHEMATIC',
+              style: AppTheme.mono(size: 10, color: muted, letterSpacing: 1.3),
+            ),
+            const SizedBox(height: 8),
+            InteractiveSchematic(
+              kind: project.schematic,
+              height: 185,
+              interactive: true,
+              showHint: true,
+            ),
+          ] else ...[
+            Hero(
+              tag: 'project-schematic-${project.id}',
+              child: Material(
+                color: Colors.transparent,
+                child: InteractiveSchematic(
+                  kind: project.schematic,
+                  height: 225,
+                  interactive: true,
+                  showHint: true,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
 
           // Challenge & Solution cards
@@ -154,7 +296,86 @@ class ProjectSpecSheet extends StatelessWidget {
           ),
           const SizedBox(height: 22),
 
+          // Official Proof & Certificates
+          if (project.proofCertIds.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'OFFICIAL PROOF (${project.proofCertIds.length})',
+                  style: AppTheme.mono(size: 10.5, color: accent, letterSpacing: 1.4),
+                ),
+                if (project.verifyUrl != null)
+                  GestureDetector(
+                    onTap: () => LinkService.open(context, project.verifyUrl!),
+                    child: Text(
+                      '↗ ${project.verifyLabel ?? "VERIFY"}',
+                      style: AppTheme.mono(
+                        size: 9.5,
+                        color: AppColors.amber,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 120,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: certsByIds(project.proofCertIds).length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (_, i) {
+                  final certs = certsByIds(project.proofCertIds);
+                  final cert = certs[i];
+                  return GestureDetector(
+                    onTap: () => showPhotoLightbox(
+                      context,
+                      photos: certs.map((c) => c.toPhotoItem()).toList(),
+                      title: '${project.shortTitle} · Proof',
+                      initialIndex: i,
+                    ),
+                    child: Container(
+                      width: 156,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0A0D12),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Image.asset(cert.assetPath, fit: BoxFit.contain),
+                          ),
+                          Positioned(
+                            right: 6,
+                            bottom: 6,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withAlpha(185),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.verified_outlined,
+                                  size: 14, color: AppColors.tealBright),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+
           // Collaborators
+          const SizedBox(height: 22),
           Text(
             'COLLABORATORS & PARTNERS',
             style: AppTheme.mono(size: 10.5, color: muted, letterSpacing: 1.4),

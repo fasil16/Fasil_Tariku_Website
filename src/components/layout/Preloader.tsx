@@ -28,7 +28,8 @@ export default function Preloader() {
   const skipRoute =
     pathname?.startsWith("/cv") ||
     pathname?.startsWith("/admin") ||
-    pathname?.startsWith("/updates");
+    pathname?.startsWith("/updates") ||
+    pathname?.startsWith("/projects");
 
   useEffect(() => {
     if (skipRoute) return;

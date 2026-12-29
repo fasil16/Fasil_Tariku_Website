@@ -1,11 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, CheckCircle2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, CheckCircle2, FileCheck2, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect } from "react";
 import type { Project } from "@/data/portfolio";
+import { certToPhoto, getCertsByIds } from "@/data/certificates";
 import ProjectBlueprint from "@/components/visuals/ProjectBlueprints";
+import ProjectGallery from "@/components/ui/ProjectGallery";
 
 interface Props {
   project: Project | null;
@@ -98,19 +100,77 @@ export default function ProjectSpecDrawer({ project, hasPhoto, onClose, onNaviga
               {/* Visual frame */}
               <div className="mt-6 overflow-hidden rounded-xl border border-hairline bg-obsidian">
                 {hasPhoto ? (
-                  <div className="relative aspect-[4/3] w-full">
+                  <div className="relative aspect-[4/3] w-full p-2">
                     <Image
                       src={project.image}
                       alt={project.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 640px"
-                      className="object-cover"
+                      className="object-contain p-2"
                     />
                   </div>
                 ) : (
                   <ProjectBlueprint kind={project.blueprint} tone="dark" />
                 )}
               </div>
+
+              {/* Multi-photo hardware gallery + Lightbox */}
+              {project.gallery && project.gallery.length > 0 && (
+                <section className="mt-8" aria-labelledby="spec-gallery-heading">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3
+                      id="spec-gallery-heading"
+                      className="micro flex items-center gap-2 text-teal"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      Hardware Gallery ({project.gallery.length} Photos)
+                    </h3>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                      Click any photo to zoom
+                    </span>
+                  </div>
+                  <ProjectGallery
+                    photos={project.gallery}
+                    projectTitle={project.title}
+                    compact
+                  />
+                </section>
+              )}
+
+              {/* Official Certificates, Confirmations & External Proof */}
+              {project.proofCertIds && project.proofCertIds.length > 0 && (
+                <section className="mt-8" aria-labelledby="spec-proof-heading">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3
+                      id="spec-proof-heading"
+                      className="micro flex items-center gap-2 text-teal"
+                    >
+                      <FileCheck2 className="h-3.5 w-3.5" />
+                      Official Proof &amp; Certificates ({project.proofCertIds.length})
+                    </h3>
+                    {project.proofLinks && project.proofLinks.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {project.proofLinks.map((pl) => (
+                          <a
+                            key={pl.url}
+                            href={pl.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full border border-teal/40 bg-teal/[0.08] px-3 py-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.1em] text-teal transition-colors hover:bg-teal hover:text-white"
+                          >
+                            {pl.label} <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <ProjectGallery
+                    photos={getCertsByIds(project.proofCertIds).map(certToPhoto)}
+                    projectTitle={`${project.shortTitle} — Official Proof`}
+                    compact
+                  />
+                </section>
+              )}
 
               {/* Challenge & Solution */}
               <div className="mt-8 grid gap-6 sm:grid-cols-2">
