@@ -84,8 +84,8 @@ const preloaderGuardScript = `
 (function () {
   try {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var isCv = window.location.pathname.indexOf('/cv') === 0;
-    if (reduced || isCv || sessionStorage.getItem('ftw-greeted') === '1') {
+    var isSub = /^\/(cv|admin|updates)(\/|$)/.test(window.location.pathname);
+    if (reduced || isSub || sessionStorage.getItem('ftw-greeted') === '1') {
       document.documentElement.dataset.greeted = '1';
     } else {
       sessionStorage.setItem('ftw-greeted', '1');

@@ -67,3 +67,25 @@ All trajectory chapters live in [`src/data/portfolio.ts`](src/data/portfolio.ts)
 - **Chapter 3 (`futurePathway`, `stage: "future"`):** Low-transparency horizon roadmap cards.
 
 To advance any work item along your trajectory, move its entry from `futurePathway` → `currentProjects` (`stage: "building"`) → `projects` (`stage: "built"`).
+
+---
+
+## Lab Dispatches & Admin Composer (Supabase)
+
+The site includes a live project news & updates system:
+
+- **Public preview:** `#updates` section on the homepage (latest 3 published dispatches)
+- **Full archive:** `/updates` (category filters + search)
+- **Read-only JSON API:** `GET /api/dispatches` (supports `?category=`, `?project_id=`, `?limit=`)
+- **Private composer:** `/admin` (password-protected browser editor with photo uploads, pin-to-top, draft/publish toggles, and live card preview)
+
+Before Supabase is connected, the public site displays starter updates with zero errors. To activate live posting:
+
+1. Create a free project on [Supabase](https://supabase.com) and run [`supabase/schema.sql`](supabase/schema.sql) in **SQL Editor** (update `admin_emails` if you want a different login email).
+2. In **Authentication → Users**, create your admin account with that email and a strong password. *(Keep public email signups disabled for extra security.)*
+3. Copy `.env.example` to `.env.local` (and add the same keys in your hosting dashboard):
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR-ANON-KEY
+   ```
+4. Restart or redeploy, then visit `/admin` to sign in and publish updates live.

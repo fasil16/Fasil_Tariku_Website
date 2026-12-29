@@ -23,17 +23,22 @@ export default function Preloader() {
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState(false);
 
+  const skipRoute =
+    pathname?.startsWith("/cv") ||
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/updates");
+
   useEffect(() => {
-    if (pathname?.startsWith("/cv")) return;
+    if (skipRoute) return;
     if (index < WORDS.length - 1) {
       const t = window.setTimeout(() => setIndex((i) => i + 1), WORD_MS);
       return () => window.clearTimeout(t);
     }
     const t = window.setTimeout(() => setDone(true), WORD_MS + 80);
     return () => window.clearTimeout(t);
-  }, [index, pathname]);
+  }, [index, skipRoute]);
 
-  if (pathname?.startsWith("/cv")) return null;
+  if (skipRoute) return null;
 
   return (
     <AnimatePresence>

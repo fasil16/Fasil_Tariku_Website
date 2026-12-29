@@ -1,0 +1,78 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowRight, Radio } from "lucide-react";
+import Link from "next/link";
+import type { Dispatch } from "@/lib/dispatches";
+import DispatchCard from "@/components/ui/DispatchCard";
+
+interface DispatchesSectionProps {
+  items: Dispatch[];
+}
+
+/**
+ * Homepage Lab Dispatches (`#updates`) section showcasing the latest 3 published updates.
+ */
+export default function DispatchesSection({ items }: DispatchesSectionProps) {
+  if (!items.length) return null;
+
+  return (
+    <section
+      id="updates"
+      aria-labelledby="updates-heading"
+      className="bg-paper pb-20 pt-4 text-ink sm:pb-24"
+    >
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <p className="micro flex items-center gap-2 text-teal">
+              <Radio className="h-3.5 w-3.5 text-amber" />
+              Lab Dispatches · Live Field Notes
+            </p>
+            <h2
+              id="updates-heading"
+              className="display-tight mt-3 text-[clamp(2rem,4.2vw,3.4rem)] font-semibold text-ink"
+            >
+              Latest Updates &amp; News
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+              Project milestones, SiT lab notes, awards, workshops, and announcements directly from
+              Addis Ababa.
+            </p>
+          </div>
+
+          <Link
+            href="/updates"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal sm:self-auto"
+          >
+            View All Updates
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div
+          className={
+            items.length === 1
+              ? "mt-10 grid grid-cols-1 gap-6"
+              : items.length === 2
+                ? "mt-10 grid grid-cols-1 gap-6 md:grid-cols-2"
+                : "mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          }
+        >
+          {items.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="h-full"
+            >
+              <DispatchCard dispatch={item} compact />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

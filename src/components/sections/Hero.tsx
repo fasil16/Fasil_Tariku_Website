@@ -70,7 +70,13 @@ function VelocityMarquee({ text }: { text: string }) {
   );
 }
 
-export default function Hero({ hasPortrait }: { hasPortrait: boolean }) {
+export default function Hero({
+  hasPortrait,
+  latestSignalTitle,
+}: {
+  hasPortrait: boolean;
+  latestSignalTitle?: string | null;
+}) {
   const delay = useIntroDelay();
   const scrollTo = useScrollTo();
   const heroRef = useRef<HTMLElement | null>(null);
@@ -117,6 +123,17 @@ export default function Hero({ hasPortrait }: { hasPortrait: boolean }) {
               <span className="h-1.5 w-1.5 rounded-full bg-amber" />
               {profile.eyebrow}
             </span>
+            {latestSignalTitle && (
+              <button
+                type="button"
+                onClick={() => scrollTo("#updates")}
+                className="inline-flex max-w-full items-center gap-2 rounded-full border border-hairline bg-card px-3 py-1 font-mono text-[10px] text-ink/85 transition-colors hover:border-teal hover:text-teal"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-teal" />
+                <span className="truncate">Latest: {latestSignalTitle}</span>
+                <span aria-hidden>→</span>
+              </button>
+            )}
           </motion.div>
 
           <motion.h1

@@ -55,7 +55,9 @@ export default function Navbar() {
     };
   }, [open]);
 
-  if (pathname?.startsWith("/cv")) return null;
+  if (pathname?.startsWith("/cv") || pathname?.startsWith("/admin") || pathname?.startsWith("/updates")) {
+    return null;
+  }
 
   const handleNav = (href: string) => {
     setOpen(false);
@@ -184,6 +186,7 @@ export default function Navbar() {
                     { label: "Experience", href: "#journey" },
                     { label: "Toolkit", href: "#toolkit" },
                     { label: "Media", href: "#media" },
+                    { label: "Updates", href: "#updates" },
                     { label: "Android App", href: "#app" },
                     { label: "Contact", href: "#contact" },
                   ].map((item, i) => (
