@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Ultra-fast kinetic intro curtain (< 1.2s, tap anywhere to skip):
-/// draws blueprint hairline rules while morphing Hello. → ሰላም. → Fasil Tariku.
+/// Kinetic intro curtain (1.5s per greeting, tap anywhere to skip):
+/// draws blueprint hairline rules while morphing Hello. → ሰላም. → Akkam. → Fasil Tariku.
 class IntroCurtain extends StatefulWidget {
   const IntroCurtain({super.key, required this.onComplete});
 
@@ -14,11 +14,12 @@ class IntroCurtain extends StatefulWidget {
 
 class _IntroCurtainState extends State<IntroCurtain>
     with SingleTickerProviderStateMixin {
-  static const _words = ['Hello.', 'ሰላም.', 'Fasil Tariku'];
+  static const _words = ['Hello.', 'ሰላም.', 'Akkam.', 'Fasil Tariku'];
 
+  // 4 greetings × 1500ms = 6000ms + 600ms smooth exit slide
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1150),
+    duration: const Duration(milliseconds: 6600),
   );
 
   bool _finished = false;
@@ -49,9 +50,10 @@ class _IntroCurtainState extends State<IntroCurtain>
         animation: _ctrl,
         builder: (context, _) {
           final v = _ctrl.value;
-          final idx = (v * 3).floor().clamp(0, 2);
-          final exitSlide = v > 0.82 ? ((v - 0.82) / 0.18) : 0.0;
-          final easedExit = Curves.easeInCubic.transform(exitSlide);
+          final elapsedMs = v * 6600;
+          final idx = (elapsedMs / 1500).floor().clamp(0, _words.length - 1);
+          final exitSlide = elapsedMs > 6000 ? ((elapsedMs - 6000) / 600) : 0.0;
+          final easedExit = Curves.easeInCubic.transform(exitSlide.clamp(0.0, 1.0));
 
           return Transform.translate(
             offset: Offset(0, -MediaQuery.sizeOf(context).height * easedExit),
@@ -65,7 +67,7 @@ class _IntroCurtainState extends State<IntroCurtain>
                   ),
                   Center(
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
+                      duration: const Duration(milliseconds: 360),
                       child: Row(
                         key: ValueKey(_words[idx]),
                         mainAxisSize: MainAxisSize.min,
@@ -96,14 +98,29 @@ class _IntroCurtainState extends State<IntroCurtain>
                     bottom: 42,
                     left: 0,
                     right: 0,
-                    child: Text(
-                      'ADDIS ABABA · 9.0192° N, 38.7525° E',
-                      textAlign: TextAlign.center,
-                      style: AppTheme.mono(
-                        size: 9.5,
-                        color: AppColors.darkMuted.withAlpha(160),
-                        letterSpacing: 1.8,
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'ADDIS ABABA · 9.0192° N, 38.7525° E',
+                          textAlign: TextAlign.center,
+                          style: AppTheme.mono(
+                            size: 9.5,
+                            color: AppColors.darkMuted.withAlpha(160),
+                            letterSpacing: 1.8,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'TAP TO SKIP',
+                          textAlign: TextAlign.center,
+                          style: AppTheme.mono(
+                            size: 8.5,
+                            color: AppColors.darkMuted.withAlpha(110),
+                            letterSpacing: 1.6,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

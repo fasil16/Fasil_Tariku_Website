@@ -7,13 +7,15 @@ import { useEffect, useState } from "react";
 const WORDS = [
   { text: "Hello.", ethiopic: false },
   { text: "ሰላም.", ethiopic: true },
+  { text: "Akkam.", ethiopic: false },
   { text: "Fasil Tariku", ethiopic: false },
 ];
 
-const WORD_MS = 260;
+const WORD_MS = 1500;
 
 /**
- * Ultra-fast typographic curtain (~0.9s): Hello. → ሰላም. → Fasil Tariku → sweep up.
+ * Typographic entrance curtain (1.5s per greeting):
+ * Hello. → ሰላም. → Akkam. → Fasil Tariku → sweep up.
  * Runs once per session. Returning visitors and reduced-motion users never see it
  * (the <head> script sets html[data-greeted] before first paint → CSS hides it).
  * Click / tap anywhere to skip instantly.
@@ -55,16 +57,19 @@ export default function Preloader() {
           <AnimatePresence mode="wait">
             <motion.p
               key={WORDS[index].text}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
               className={`flex items-center gap-3 text-4xl font-medium tracking-tight md:text-6xl ${WORDS[index].ethiopic ? "font-ethiopic" : ""}`}
             >
               <span className="inline-block h-2.5 w-2.5 rounded-full bg-teal-bright" />
               {WORDS[index].text}
             </motion.p>
           </AnimatePresence>
+          <span className="pointer-events-none absolute bottom-8 font-mono text-[10px] uppercase tracking-[0.18em] text-mist/60">
+            Click anywhere to skip
+          </span>
           {/* Curved bottom edge that trails the curtain as it sweeps up */}
           <svg
             className="pointer-events-none absolute left-0 top-full h-[12vh] w-full"

@@ -23,13 +23,13 @@ export function useCanHover() {
 const noopSubscribe = () => () => {};
 
 /**
- * Seconds to delay hero entrance animations so they play after the preloader curtain.
- * Returns 0 for returning visitors / reduced-motion users (curtain skipped).
+ * Small initial hero settle delay. Kept short so skipping or finishing the
+ * entrance curtain immediately reveals a crisp, composed Hero.
  */
 export function useIntroDelay() {
   return useSyncExternalStore(
     noopSubscribe,
-    () => (document.documentElement.dataset.greeted ? 0.1 : 1.05),
+    () => 0.1,
     () => 0.1,
   );
 }
