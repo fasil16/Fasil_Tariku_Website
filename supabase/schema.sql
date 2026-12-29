@@ -1,8 +1,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
---  LAB DISPATCHES — Supabase Schema, RLS & Storage Policies
+--  LAB DISPATCHES — Supabase Hardened Schema, RLS & Storage Policies
 --  Run this once in your Supabase Dashboard → SQL Editor.
---  Replace 'YOUR_ADMIN_EMAIL@gmail.com' with the exact email you create in
---  Authentication → Users.
+--  Update 'fata41389@gmail.com' if you want a different admin email.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- 1. Admin allowlist (only emails listed here can write or view drafts)
@@ -16,20 +15,27 @@ on conflict (email) do nothing;
 
 alter table public.admin_emails enable row level security;
 
--- Helper function: true only when the signed-in JWT email is allowlisted
-create or replace function public.is_portfolio_admin()
+-- Keep SECURITY DEFINER helper in a non-exposed private schema (not reachable via RPC)
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated, anon;
+
+create or replace function private.is_portfolio_admin()
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
-  select exists (
+  select (select auth.uid()) is not null and exists (
     select 1
     from public.admin_emails
-    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    where lower(email) = lower(coalesce((select auth.jwt()) ->> 'email', ''))
   );
 $$;
+
+revoke all on function private.is_portfolio_admin() from public;
+grant execute on function private.is_portfolio_admin() to authenticated, anon;
 
 -- 2. Dispatches table
 create table if not exists public.dispatches (
@@ -58,6 +64,7 @@ create index if not exists idx_dispatches_feed
 create or replace function public.set_dispatches_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -72,32 +79,36 @@ create trigger trg_dispatches_updated_at
 
 alter table public.dispatches enable row level security;
 
--- Public read access: published rows only
+-- Public read access: published rows only; admin sees drafts too
 drop policy if exists "Public can read published dispatches" on public.dispatches;
 create policy "Public can read published dispatches"
   on public.dispatches
   for select
-  using (published = true or public.is_portfolio_admin());
+  to anon, authenticated
+  using (published = true or (select private.is_portfolio_admin()));
 
 -- Admin-only writes
 drop policy if exists "Admin can insert dispatches" on public.dispatches;
 create policy "Admin can insert dispatches"
   on public.dispatches
   for insert
-  with check (public.is_portfolio_admin());
+  to authenticated
+  with check ((select private.is_portfolio_admin()));
 
 drop policy if exists "Admin can update dispatches" on public.dispatches;
 create policy "Admin can update dispatches"
   on public.dispatches
   for update
-  using (public.is_portfolio_admin())
-  with check (public.is_portfolio_admin());
+  to authenticated
+  using ((select private.is_portfolio_admin()))
+  with check ((select private.is_portfolio_admin()));
 
 drop policy if exists "Admin can delete dispatches" on public.dispatches;
 create policy "Admin can delete dispatches"
   on public.dispatches
   for delete
-  using (public.is_portfolio_admin());
+  to authenticated
+  using ((select private.is_portfolio_admin()));
 
 -- 3. Public Storage bucket for dispatch photos (≤ 5 MB, JPEG/PNG/WebP)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -117,22 +128,27 @@ drop policy if exists "Public can view dispatch images" on storage.objects;
 create policy "Public can view dispatch images"
   on storage.objects
   for select
+  to anon, authenticated
   using (bucket_id = 'dispatch-images');
 
 drop policy if exists "Admin can upload dispatch images" on storage.objects;
 create policy "Admin can upload dispatch images"
   on storage.objects
   for insert
-  with check (bucket_id = 'dispatch-images' and public.is_portfolio_admin());
+  to authenticated
+  with check (bucket_id = 'dispatch-images' and (select private.is_portfolio_admin()));
 
 drop policy if exists "Admin can update dispatch images" on storage.objects;
 create policy "Admin can update dispatch images"
   on storage.objects
   for update
-  using (bucket_id = 'dispatch-images' and public.is_portfolio_admin());
+  to authenticated
+  using (bucket_id = 'dispatch-images' and (select private.is_portfolio_admin()))
+  with check (bucket_id = 'dispatch-images' and (select private.is_portfolio_admin()));
 
 drop policy if exists "Admin can delete dispatch images" on storage.objects;
 create policy "Admin can delete dispatch images"
   on storage.objects
   for delete
-  using (bucket_id = 'dispatch-images' and public.is_portfolio_admin());
+  to authenticated
+  using (bucket_id = 'dispatch-images' and (select private.is_portfolio_admin()));
