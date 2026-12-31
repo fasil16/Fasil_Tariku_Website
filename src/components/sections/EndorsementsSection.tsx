@@ -1,9 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Mail, Quote, ShieldCheck } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { endorsements } from "@/data/certificates";
 import { contact } from "@/data/portfolio";
+import { gsap, setupScrollReveals } from "@/lib/gsap";
 import { TelegramIcon } from "@/components/ui/BrandIcons";
 
 /**
@@ -11,9 +12,21 @@ import { TelegramIcon } from "@/components/ui/BrandIcons";
  * with verbatim quotes & titles ONLY (zero private phone numbers, emails, or IDs).
  */
 export default function EndorsementsSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const ctx = gsap.context(() => {
+      setupScrollReveals(root);
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="endorsements"
+      ref={sectionRef}
       aria-labelledby="endorsements-heading"
       className="border-t border-hairline bg-paper pb-16 pt-16 text-ink sm:pb-24 sm:pt-24"
     >
@@ -40,17 +53,15 @@ export default function EndorsementsSection() {
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {endorsements.map((item, idx) => (
-            <motion.blockquote
+            <blockquote
               key={item.id}
-              initial={{ opacity: 0.92, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col justify-between rounded-2xl border border-hairline bg-card p-6 shadow-[0_12px_36px_-24px_rgba(17,19,23,0.16)] sm:p-8"
+              data-reveal
+              data-reveal-delay={idx * 0.08}
+              className="flex flex-col justify-between rounded-2xl border border-hairline bg-card p-6 sm:p-8"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-teal/30 bg-teal/[0.08] text-teal">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-paper text-teal">
                     <Quote className="h-4 w-4" />
                   </span>
                   <span className="rounded-full border border-hairline bg-paper px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">
@@ -98,7 +109,7 @@ export default function EndorsementsSection() {
                   </a>
                 </div>
               </footer>
-            </motion.blockquote>
+            </blockquote>
           ))}
         </div>
       </div>

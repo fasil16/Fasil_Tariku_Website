@@ -1,11 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { metrics } from "@/data/portfolio";
 import { evidenceById, type EvidenceItem } from "@/data/evidence";
 import { cn } from "@/lib/client-utils";
+import { gsap, setupScrollReveals } from "@/lib/gsap";
 import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 
 const KPI_EVIDENCE_IDS = ["kpi-oxygen", "kpi-ppe", "kpi-bruh", "kpi-msc"] as const;
@@ -13,9 +13,20 @@ const KPI_EVIDENCE_IDS = ["kpi-oxygen", "kpi-ppe", "kpi-bruh", "kpi-msc"] as con
 /** High-contrast clickable monospaced proof & impact KPI strip. */
 export default function MetricsStrip() {
   const [selected, setSelected] = useState<EvidenceItem | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const ctx = gsap.context(() => {
+      setupScrollReveals(root);
+    }, root);
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Key impact metrics"
       className="border-b border-hairline bg-card text-ink"
     >
@@ -27,16 +38,14 @@ export default function MetricsStrip() {
             hasEvidence && evidenceById[evId].status !== "verified-summary";
 
           return (
-            <motion.button
+            <button
               key={m.value}
               type="button"
+              data-reveal
+              data-reveal-delay={i * 0.05}
               onClick={() => hasEvidence && setSelected(evidenceById[evId])}
-              initial={{ opacity: 0.92, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.45, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
               className={cn(
-                "group relative flex w-full cursor-pointer flex-col justify-between gap-4 px-5 py-8 text-left transition-colors hover:bg-paper/80 sm:px-8 sm:py-10",
+                "group relative flex w-full cursor-pointer flex-col justify-between gap-5 px-5 py-9 text-left transition-colors hover:bg-paper/70 sm:px-8 sm:py-11",
                 i % 2 === 1 && "sm:border-l sm:border-hairline lg:border-l-0",
                 i >= 2 && "sm:border-t sm:border-hairline lg:border-t-0",
               )}
@@ -60,12 +69,12 @@ export default function MetricsStrip() {
                 <p className="font-mono text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-teal sm:text-3xl">
                   {m.value}
                 </p>
-                <div className="mt-2 flex items-end justify-between gap-2">
+                <div className="mt-2.5 flex items-end justify-between gap-2">
                   <p className="text-xs leading-relaxed text-muted sm:text-[13px]">{m.label}</p>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-teal opacity-60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-teal opacity-60 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </div>
               </div>
-            </motion.button>
+            </button>
           );
         })}
       </div>

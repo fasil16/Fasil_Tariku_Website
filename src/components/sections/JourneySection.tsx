@@ -1,8 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowUpRight, Award, FileCheck2, GraduationCap, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   contact,
   education,
@@ -14,6 +13,7 @@ import {
 import { evidenceById, MAKERSPACE_TEAM_PHOTO, type EvidenceItem } from "@/data/evidence";
 import { certToPhoto, getCertsByIds } from "@/data/certificates";
 import { cn, useScrollTo } from "@/lib/client-utils";
+import { gsap, setupScrollReveals } from "@/lib/gsap";
 import CursorSpotlight from "@/components/layout/CursorSpotlight";
 import { LinkedInIcon, TelegramIcon, YouTubeIcon } from "@/components/ui/BrandIcons";
 import DownloadCvButton from "@/components/ui/DownloadCvButton";
@@ -77,7 +77,17 @@ export default function JourneySection() {
   const [active, setActive] = useState<string>("experience");
   const [evidence, setEvidence] = useState<EvidenceItem | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const scrollTo = useScrollTo();
+
+  useEffect(() => {
+    const root = contentRef.current;
+    if (!root) return;
+    const ctx = gsap.context(() => {
+      setupScrollReveals(root);
+    }, root);
+    return () => ctx.revert();
+  }, []);
 
   // Live scroll-spy for sticky left-column nav pills
   useEffect(() => {
@@ -202,7 +212,7 @@ export default function JourneySection() {
           </div>
 
           {/* Scrolling Right Column */}
-          <div className="space-y-24 lg:col-span-8">
+          <div ref={contentRef} className="space-y-24 lg:col-span-8">
             {/* Subsection A: Experience */}
             <div id="experience" className="scroll-mt-24">
               <p className="micro mb-6 flex items-center gap-2 text-mist">
@@ -212,14 +222,12 @@ export default function JourneySection() {
 
               <div className="group/list space-y-4">
                 {experience.map((item, i) => (
-                  <motion.button
+                  <button
                     key={item.role}
                     type="button"
+                    data-reveal
+                    data-reveal-delay={i * 0.04}
                     onClick={() => setEvidence(buildExperienceEvidence(item))}
-                    initial={{ opacity: 0.92, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: "some" }}
-                    transition={{ duration: 0.45, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
                     className={cn(
                       "group grid w-full cursor-pointer grid-cols-1 gap-4 rounded-2xl border p-6 text-left transition-all duration-300 hover-device:group-hover/list:opacity-65 hover-device:hover:!opacity-100 sm:grid-cols-12 sm:p-7",
                       item.current
@@ -233,7 +241,7 @@ export default function JourneySection() {
                       </p>
                       {item.current && (
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/35 bg-amber/10 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-amber">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber" />
                           Current · Addis Ababa
                         </span>
                       )}
@@ -243,7 +251,7 @@ export default function JourneySection() {
                         <h3 className="text-lg font-semibold tracking-tight text-snow transition-colors group-hover:text-teal-bright">
                           {item.role}
                         </h3>
-                        <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-teal-bright opacity-60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                        <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-teal-bright opacity-60 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
                       </div>
                       <p className="mt-1 font-mono text-xs text-mist">
                         {item.org}
@@ -263,7 +271,7 @@ export default function JourneySection() {
                         ))}
                       </div>
                     </div>
-                  </motion.button>
+                  </button>
                 ))}
               </div>
             </div>
@@ -280,14 +288,12 @@ export default function JourneySection() {
                   const evId = FELLOWSHIP_EVIDENCE_IDS[i];
                   const ev = evId ? evidenceById[evId] : null;
                   return (
-                    <motion.button
+                    <button
                       key={f.title}
                       type="button"
+                      data-reveal
+                      data-reveal-delay={i * 0.05}
                       onClick={() => ev && setEvidence(ev)}
-                      initial={{ opacity: 0.92, y: 14 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: "some" }}
-                      transition={{ duration: 0.45, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
                       className={cn(
                         "group flex cursor-pointer flex-col justify-between rounded-2xl border p-6 text-left transition-all duration-300 hover-device:group-hover/list:opacity-65 hover-device:hover:!opacity-100",
                         f.highlight
@@ -305,7 +311,7 @@ export default function JourneySection() {
                           >
                             {f.meta}
                           </p>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-teal-bright opacity-60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-teal-bright opacity-60 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
                         </div>
                         <h3 className="mt-2.5 text-base font-semibold leading-snug tracking-tight text-snow transition-colors group-hover:text-teal-bright sm:text-lg">
                           {f.title}
@@ -324,10 +330,12 @@ export default function JourneySection() {
                           ))}
                         </div>
                         <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-teal-bright">
-                          {ev?.status === "verified-media" ? "View Proof" : "View Record"}
+                          {ev?.status === "verified-media" || ev?.status === "verified-document"
+                            ? "View Proof"
+                            : "View Record"}
                         </span>
                       </div>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
@@ -347,14 +355,12 @@ export default function JourneySection() {
                   const hasDoc = ev?.status === "verified-document";
 
                   return (
-                    <motion.button
+                    <button
                       key={edu.degree}
                       type="button"
+                      data-reveal
+                      data-reveal-delay={i * 0.05}
                       onClick={() => ev && setEvidence(ev)}
-                      initial={{ opacity: 0.92, y: 12 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: "some" }}
-                      transition={{ duration: 0.4, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
                       className="group grid w-full cursor-pointer grid-cols-1 gap-2 p-6 text-left transition-colors hover:bg-elevated sm:grid-cols-12 sm:items-center sm:gap-4"
                     >
                       <span className="font-mono text-[11px] text-mist sm:col-span-3">
@@ -385,7 +391,7 @@ export default function JourneySection() {
                           )}
                         </span>
                       </div>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>

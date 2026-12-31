@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 
 const WORDS = [
   { text: "Hello.", ethiopic: false },
@@ -11,18 +11,20 @@ const WORDS = [
   { text: "Fasil Tariku", ethiopic: false },
 ];
 
-const WORD_MS = 1000;
-
 /**
- * Typographic entrance curtain (1.0s per greeting):
- * Hello. → ሰላም. → Akkam. → Fasil Tariku → sweep up.
- * Runs once per session. Returning visitors and reduced-motion users never see it
- * (the <head> script sets html[data-greeted] before first paint → CSS hides it).
- * Click / tap anywhere to skip instantly.
+ * Ultra-crisp session-once GSAP entrance curtain (<1s word sequence):
+ * Hello. → ሰላም. → Akkam. → Fasil Tariku → elastic concave curve sweep upward.
+ * Returning visitors and reduced-motion users never see it (`html[data-greeted]`
+ * set synchronously in `<head>` hides `.preloader` via CSS before first paint).
  */
 export default function Preloader() {
   const pathname = usePathname();
-  const [index, setIndex] = useState(0);
+  const curtainRef = useRef<HTMLDivElement | null>(null);
+  const pathRef = useRef<SVGPathElement | null>(null);
+  const wordRef = useRef<HTMLParagraphElement | null>(null);
+  const textRef = useRef<HTMLSpanElement | null>(null);
+  const exitingRef = useRef(false);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
   const [done, setDone] = useState(false);
 
   const skipRoute =
@@ -31,57 +33,114 @@ export default function Preloader() {
     pathname?.startsWith("/updates") ||
     pathname?.startsWith("/projects");
 
-  useEffect(() => {
-    if (skipRoute) return;
-    if (index < WORDS.length - 1) {
-      const t = window.setTimeout(() => setIndex((i) => i + 1), WORD_MS);
-      return () => window.clearTimeout(t);
-    }
-    const t = window.setTimeout(() => setDone(true), WORD_MS + 80);
-    return () => window.clearTimeout(t);
-  }, [index, skipRoute]);
+  const runExit = useCallback(() => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
+    tlRef.current?.kill();
 
-  if (skipRoute) return null;
+    const curtain = curtainRef.current;
+    const curve = pathRef.current;
+    if (!curtain || prefersReducedMotion()) {
+      setDone(true);
+      ScrollTrigger.refresh();
+      return;
+    }
+
+    const exitTl = gsap.timeline({
+      onComplete: () => {
+        setDone(true);
+        ScrollTrigger.refresh();
+      },
+    });
+    exitTl.to(curtain, { yPercent: -100, duration: 0.72, ease: "power4.inOut" }, 0);
+    if (curve) {
+      exitTl.to(
+        curve,
+        { attr: { d: "M0 0 L100 0 Q50 0 0 0 Z" }, duration: 0.72, ease: "power4.inOut" },
+        0,
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    if (skipRoute || done) return;
+    if (document.documentElement.dataset.greeted === "1" || prefersReducedMotion()) {
+      return;
+    }
+
+    const curtain = curtainRef.current;
+    const wordEl = wordRef.current;
+    const textEl = textRef.current;
+    if (!curtain || !wordEl || !textEl) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ onComplete: runExit });
+      tlRef.current = tl;
+
+      WORDS.forEach((word, idx) => {
+        tl.call(() => {
+          textEl.textContent = word.text;
+          wordEl.classList.toggle("font-ethiopic", word.ethiopic);
+        });
+        if (idx === 0) {
+          tl.fromTo(
+            wordEl,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" },
+          );
+          tl.to({}, { duration: 0.16 });
+        } else if (idx === WORDS.length - 1) {
+          tl.fromTo(
+            wordEl,
+            { opacity: 0.2, y: 8 },
+            { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" },
+          );
+          tl.to({}, { duration: 0.22 });
+        } else {
+          tl.fromTo(
+            wordEl,
+            { opacity: 0.2, y: 8 },
+            { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" },
+          );
+          tl.to({}, { duration: 0.14 });
+        }
+      });
+    }, curtain);
+
+    return () => {
+      tlRef.current?.kill();
+      ctx.revert();
+    };
+  }, [skipRoute, done, runExit]);
+
+  if (skipRoute || done) return null;
 
   return (
-    <AnimatePresence>
-      {!done && (
-        <motion.div
-          key="preloader"
-          className="preloader fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-obsidian text-snow"
-          initial={{ y: 0 }}
-          exit={{ y: "-100%", transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] } }}
-          onClick={() => setDone(true)}
-          role="presentation"
-          aria-hidden
-        >
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={WORDS[index].text}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
-              className={`flex items-center gap-3 text-4xl font-medium tracking-tight md:text-6xl ${WORDS[index].ethiopic ? "font-ethiopic" : ""}`}
-            >
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-teal-bright" />
-              {WORDS[index].text}
-            </motion.p>
-          </AnimatePresence>
-          <span className="pointer-events-none absolute bottom-8 font-mono text-[10px] uppercase tracking-[0.18em] text-mist/60">
-            Click anywhere to skip
-          </span>
-          {/* Curved bottom edge that trails the curtain as it sweeps up */}
-          <svg
-            className="pointer-events-none absolute left-0 top-full h-[12vh] w-full"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path d="M0 0 L100 0 Q50 100 0 0 Z" fill="var(--color-obsidian)" />
-          </svg>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      ref={curtainRef}
+      className="preloader fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-obsidian text-snow will-change-transform"
+      onClick={runExit}
+      role="presentation"
+      aria-hidden
+    >
+      <p
+        ref={wordRef}
+        className="flex items-center gap-3 text-4xl font-medium tracking-tight md:text-6xl"
+      >
+        <span className="inline-block h-2.5 w-2.5 rounded-full bg-teal-bright" />
+        <span ref={textRef}>{WORDS[0].text}</span>
+      </p>
+      <span className="pointer-events-none absolute bottom-8 font-mono text-[10px] uppercase tracking-[0.18em] text-mist/60">
+        Click anywhere to skip
+      </span>
+      <svg
+        className="pointer-events-none absolute left-0 top-full h-[12vh] w-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden
+      >
+        <path ref={pathRef} d="M0 0 L100 0 Q50 100 0 0 Z" fill="var(--color-obsidian)" />
+      </svg>
+    </div>
   );
 }

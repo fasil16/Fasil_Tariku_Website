@@ -1,11 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { engineeringProjects } from "@/data/engineeringProjects";
 import { certToPhoto, getCertsByIds } from "@/data/certificates";
 import { projects, skillGroups } from "@/data/portfolio";
 import type { EvidenceItem } from "@/data/evidence";
+import { gsap, setupScrollReveals } from "@/lib/gsap";
 import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 
 function buildSkillEvidence(skill: string, groupTitle: string, groupCode: string): EvidenceItem {
@@ -86,12 +86,23 @@ function buildSkillEvidence(skill: string, groupTitle: string, groupCode: string
 /** Clean 4-column architectural grid on light surface with clickable capability proof pills. */
 export default function ToolkitSection() {
   const [selected, setSelected] = useState<EvidenceItem | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const ctx = gsap.context(() => {
+      setupScrollReveals(root);
+    }, root);
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       id="toolkit"
+      ref={sectionRef}
       aria-labelledby="toolkit-heading"
-      className="border-b border-hairline bg-paper py-20 text-ink sm:py-28 lg:py-32"
+      className="border-b border-hairline bg-paper py-20 text-ink sm:py-28 lg:py-36"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -112,12 +123,10 @@ export default function ToolkitSection() {
 
         <div className="mt-12 grid grid-cols-1 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {skillGroups.map((group, idx) => (
-            <motion.div
+            <div
               key={group.code}
-              initial={{ opacity: 0.92, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              data-reveal
+              data-reveal-delay={idx * 0.05}
               className={`flex flex-col p-6 sm:p-7 ${
                 idx % 2 === 1 ? "sm:border-l sm:border-hairline lg:border-l-0" : ""
               } ${idx >= 2 ? "sm:border-t sm:border-hairline lg:border-t-0" : ""}`}
@@ -143,7 +152,7 @@ export default function ToolkitSection() {
               <p className="mt-auto border-t border-hairline/70 pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 {group.skills.length} capabilities
               </p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

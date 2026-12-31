@@ -1,11 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowUpRight, FileBadge, Play } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CERTIFICATES_URL, communityBadges, media, type MediaItem } from "@/data/portfolio";
 import { evidenceById, type EvidenceItem } from "@/data/evidence";
+import { gsap, setupScrollReveals } from "@/lib/gsap";
 import ProjectBlueprint from "@/components/visuals/ProjectBlueprints";
 import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 import CredentialsArchiveModal from "@/components/ui/CredentialsArchiveModal";
@@ -47,10 +47,21 @@ function MediaThumbnail({ item }: { item: MediaItem }) {
 export default function MediaSection() {
   const [selected, setSelected] = useState<EvidenceItem | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const ctx = gsap.context(() => {
+      setupScrollReveals(root);
+    }, root);
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       id="media"
+      ref={sectionRef}
       aria-labelledby="media-heading"
       className="bg-paper pb-24 pt-20 text-ink sm:pb-32 sm:pt-28"
     >
@@ -93,16 +104,14 @@ export default function MediaSection() {
         {/* Broadcast & Channel Cards */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {media.map((item, idx) => (
-            <motion.a
+            <a
               key={item.url}
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              initial={{ opacity: 0.92, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card transition-all duration-300 hover:-translate-y-1 hover:border-teal/50 hover:shadow-[0_18px_40px_-20px_rgba(17,19,23,0.16)]"
+              data-reveal
+              data-reveal-delay={idx * 0.06}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-card transition-colors duration-300 hover:border-teal/55"
             >
               <div className="relative overflow-hidden bg-obsidian">
                 <MediaThumbnail item={item} />
@@ -130,10 +139,10 @@ export default function MediaSection() {
 
                 <div className="mt-5 flex items-center justify-between border-t border-hairline pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/80">
                   <span>Watch on YouTube</span>
-                  <ArrowUpRight className="h-4 w-4 text-teal transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="h-4 w-4 text-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </div>
               </div>
-            </motion.a>
+            </a>
           ))}
         </div>
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, Download, QrCode, Smartphone } from "lucide-react";
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { androidApp, profile } from "@/data/portfolio";
+import { gsap, setupScrollReveals } from "@/lib/gsap";
 import CursorSpotlight from "@/components/layout/CursorSpotlight";
 import MagneticButton from "@/components/layout/MagneticButton";
 
@@ -17,9 +18,21 @@ interface AppDownloadSectionProps {
  * complete with a direct download CTA, release notes link, phone preview, and scannable QR.
  */
 export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const ctx = gsap.context(() => {
+      setupScrollReveals(root);
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="app"
+      ref={sectionRef}
       aria-labelledby="android-app-heading"
       className="bg-paper pb-16 pt-4 text-ink sm:pb-24"
     >
@@ -27,7 +40,7 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
         <CursorSpotlight
           as="div"
           size={640}
-          className="overflow-hidden rounded-3xl border border-line-dark bg-obsidian text-snow shadow-[0_30px_80px_-32px_rgba(14,17,22,0.55)]"
+          className="overflow-hidden rounded-3xl border border-line-dark bg-obsidian text-snow"
         >
           {/* Faint CAD grid wash inside card */}
           <div
@@ -44,13 +57,7 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
 
           <div className="relative grid grid-cols-1 items-center gap-12 p-7 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-14">
             {/* Left column — copy, highlights & download CTAs */}
-            <motion.div
-              initial={{ opacity: 0.92, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7"
-            >
+            <div data-reveal className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-teal-bright/30 bg-teal-bright/[0.08] px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-teal-bright sm:gap-2.5 sm:px-3.5 sm:text-[11px] sm:tracking-[0.14em]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber" />
                 <span>Android App</span>
@@ -115,14 +122,12 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
                 {androidApp.minAndroid} · Package: {androidApp.packageName} · Allow &ldquo;Install
                 unknown apps&rdquo; in your browser when opening the APK.
               </p>
-            </motion.div>
+            </div>
 
             {/* Right column — phone mockup + scannable QR code */}
-            <motion.div
-              initial={{ opacity: 0.92, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            <div
+              data-reveal
+              data-reveal-delay="0.06"
               className="flex flex-col items-center justify-center gap-5 sm:flex-row lg:col-span-5 lg:justify-end"
             >
               {/* Sleek Android phone preview */}
@@ -267,7 +272,7 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
                   </p>
                 </div>
               )}
-            </motion.div>
+            </div>
           </div>
         </CursorSpotlight>
       </div>

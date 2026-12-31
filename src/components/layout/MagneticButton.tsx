@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { useRef, type ReactNode, type PointerEvent, type MouseEvent } from "react";
+import { useEffect, useRef, type ReactNode, type PointerEvent, type MouseEvent } from "react";
 import { cn } from "@/lib/client-utils";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 interface MagneticButtonProps {
   children: ReactNode;
@@ -19,9 +19,10 @@ interface MagneticButtonProps {
 }
 
 /**
- * Snellenberg-style magnetic button: the shell drifts toward the cursor while the
- * label drifts further, giving a tactile parallax. A circular fill wipes up on hover.
- * Fully static for touch and reduced-motion users.
+ * Snellenberg-style magnetic button powered by GSAP `quickTo`:
+ * the shell drifts toward the cursor while the label shifts further for tactile
+ * parallax, snapping home with an elastic settle on pointer leave.
+ * Completely static on touch devices and when prefers-reduced-motion is active.
  */
 export default function MagneticButton({
   children,
@@ -34,31 +35,54 @@ export default function MagneticButton({
   ariaLabel,
   fillClassName = "bg-teal",
 }: MagneticButtonProps) {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLElement | null>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 180, damping: 14, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 180, damping: 14, mass: 0.4 });
-  const lx = useSpring(useMotionValue(0), { stiffness: 180, damping: 14, mass: 0.4 });
-  const ly = useSpring(useMotionValue(0), { stiffness: 180, damping: 14, mass: 0.4 });
+  const shellRef = useRef<HTMLElement | null>(null);
+  const labelRef = useRef<HTMLSpanElement | null>(null);
+  const quickRef = useRef<{
+    sx: gsap.QuickToFunc;
+    sy: gsap.QuickToFunc;
+    lx: gsap.QuickToFunc;
+    ly: gsap.QuickToFunc;
+  } | null>(null);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    const label = labelRef.current;
+    if (!shell || !label || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      quickRef.current = {
+        sx: gsap.quickTo(shell, "x", { duration: 0.65, ease: "power3.out" }),
+        sy: gsap.quickTo(shell, "y", { duration: 0.65, ease: "power3.out" }),
+        lx: gsap.quickTo(label, "x", { duration: 0.55, ease: "power3.out" }),
+        ly: gsap.quickTo(label, "y", { duration: 0.55, ease: "power3.out" }),
+      };
+    }, shell);
+
+    return () => {
+      quickRef.current = null;
+      ctx.revert();
+    };
+  }, []);
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (reduce || e.pointerType !== "mouse" || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
+    if (e.pointerType !== "mouse" || prefersReducedMotion() || !shellRef.current) return;
+    const q = quickRef.current;
+    if (!q) return;
+    const r = shellRef.current.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2);
     const dy = e.clientY - (r.top + r.height / 2);
-    x.set(dx * strength);
-    y.set(dy * strength);
-    lx.set(dx * strength * 0.45);
-    ly.set(dy * strength * 0.45);
+    q.sx(dx * strength);
+    q.sy(dy * strength);
+    q.lx(dx * strength * 0.45);
+    q.ly(dy * strength * 0.45);
   };
 
   const onLeave = () => {
-    x.set(0);
-    y.set(0);
-    lx.set(0);
-    ly.set(0);
+    const shell = shellRef.current;
+    const label = labelRef.current;
+    if (!shell || !label || prefersReducedMotion()) return;
+    gsap.to(shell, { x: 0, y: 0, duration: 0.85, ease: "elastic.out(1, 0.35)", overwrite: "auto" });
+    gsap.to(label, { x: 0, y: 0, duration: 0.75, ease: "elastic.out(1, 0.35)", overwrite: "auto" });
   };
 
   const inner = (
@@ -70,17 +94,16 @@ export default function MagneticButton({
           fillClassName,
         )}
       />
-      <motion.span style={{ x: lx, y: ly }} className="relative z-10 inline-flex items-center gap-2">
+      <span ref={labelRef} className="relative z-10 inline-flex items-center gap-2 will-change-transform">
         {children}
-      </motion.span>
+      </span>
     </>
   );
 
   const shared = {
-    ref: ref as never,
+    ref: shellRef as never,
     onPointerMove: onMove,
     onPointerLeave: onLeave,
-    style: { x: sx, y: sy },
     "aria-label": ariaLabel,
     className: cn(
       "group relative isolate inline-flex items-center justify-center overflow-hidden rounded-full will-change-transform",
@@ -90,7 +113,7 @@ export default function MagneticButton({
 
   if (href) {
     return (
-      <motion.a
+      <a
         {...shared}
         href={href}
         onClick={onClick}
@@ -99,13 +122,13 @@ export default function MagneticButton({
         rel={external ? "noopener noreferrer" : undefined}
       >
         {inner}
-      </motion.a>
+      </a>
     );
   }
 
   return (
-    <motion.button {...shared} type="button" onClick={onClick}>
+    <button {...shared} type="button" onClick={onClick}>
       {inner}
-    </motion.button>
+    </button>
   );
 }

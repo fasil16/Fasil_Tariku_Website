@@ -1,9 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowRight, Radio } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import type { Dispatch } from "@/lib/dispatches";
+import { gsap, setupScrollReveals } from "@/lib/gsap";
 import DispatchCard from "@/components/ui/DispatchCard";
 
 interface DispatchesSectionProps {
@@ -14,11 +15,23 @@ interface DispatchesSectionProps {
  * Homepage Lab Dispatches (`#updates`) section showcasing the latest 3 published updates.
  */
 export default function DispatchesSection({ items }: DispatchesSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const ctx = gsap.context(() => {
+      setupScrollReveals(root);
+    }, root);
+    return () => ctx.revert();
+  }, [items.length]);
+
   if (!items.length) return null;
 
   return (
     <section
       id="updates"
+      ref={sectionRef}
       aria-labelledby="updates-heading"
       className="bg-paper pb-20 pt-4 text-ink sm:pb-24"
     >
@@ -60,16 +73,9 @@ export default function DispatchesSection({ items }: DispatchesSectionProps) {
           }
         >
           {items.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0.92, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="h-full"
-            >
+            <div key={item.id} data-reveal data-reveal-delay={idx * 0.05} className="h-full">
               <DispatchCard dispatch={item} compact />
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
