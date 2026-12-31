@@ -45,9 +45,8 @@ export default function EndorsementsSection() {
             </h2>
           </div>
 
-          <p className="max-w-sm font-mono text-[10.5px] leading-relaxed text-muted">
-            Excerpted from official recommendation letters. Referee contact info is withheld for
-            privacy — full signed letters available upon request.
+          <p className="max-w-xs font-mono text-[10.5px] leading-relaxed text-muted">
+            Excerpted from signed letters. Contacts withheld for privacy.
           </p>
         </div>
 

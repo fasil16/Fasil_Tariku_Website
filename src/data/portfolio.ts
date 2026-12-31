@@ -838,7 +838,6 @@ export const media: MediaItem[] = [
     outlet: "Ethiopian Broadcast Feature",
     description: "Segment on the low-cost, 3D-printed stethoscope — starts at the 9:00 mark.",
     url: "https://youtu.be/Ic46zibPdil?t=540",
-    youtubeId: "Ic46zibPdil",
     badge: "Feature · 09:00",
     blueprint: "assistive",
   },

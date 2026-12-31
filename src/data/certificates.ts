@@ -320,7 +320,7 @@ export const endorsements: EndorsementRecord[] = [
     organization: "Bahir Dar Institute of Technology (BiT-BDU)",
     date: "December 12, 2023",
     quote:
-      "Fasil, along with his dedicated team, embarked on the development of an Oxygen concentrator device during the challenging times of the COVID-19 pandemic in 2020. Their remarkable work not only caught the attention of various higher officials but also drew visits from personnel and staff at the university, regional, and national administrative levels. His commitment to medical apparatus projects is evident, and under my guidance and provision, he successfully designed and constructed a CNC PCB Milling machine.",
+      "Fasil, along with his dedicated team, embarked on the development of an Oxygen concentrator device during the challenging times of the COVID-19 pandemic in 2020. His commitment to medical apparatus projects is evident, and under my guidance and provision, he successfully designed and constructed a CNC PCB Milling machine.",
     highlights: [
       "COVID-19 Oxygen Concentrator leadership",
       "CNC PCB Milling Machine build",
@@ -335,7 +335,7 @@ export const endorsements: EndorsementRecord[] = [
     organization: "Lik3D Digital Manufacturing P.L.C. · BiT-BDU",
     date: "Official Letter",
     quote:
-      "In 2020, he played an important engineering role in the development of a Portable Medical Oxygen Concentrator through a collaborative international project. He contributed to the mechanical design, system assembly, and testing of the device. In addition, Fasil independently designed and built a CNC PCB milling machine for campus prototyping. More importantly, he has proven that he can successfully design and implement electromechanical systems, even in resource-limited environments.",
+      "In 2020, he played an important engineering role in the development of a Portable Medical Oxygen Concentrator through a collaborative international project. More importantly, he has proven that he can successfully design and implement electromechanical systems, even in resource-limited environments.",
     highlights: [
       "International Oxygen Concentrator design & testing",
       "Independent CNC PCB milling machine",

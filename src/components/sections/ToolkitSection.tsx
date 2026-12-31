@@ -115,9 +115,8 @@ export default function ToolkitSection() {
               Multidisciplinary Toolkit
             </h2>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-muted">
-            Mechanical engineering, digital fabrication, visual communication and venture building
-            under one roof. Click any capability to inspect related work.
+          <p className="max-w-xs text-sm leading-relaxed text-muted">
+            Click any capability to inspect related builds or proof.
           </p>
         </div>
 

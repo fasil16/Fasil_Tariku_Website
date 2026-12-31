@@ -110,18 +110,21 @@ function ActiveBuildCard({
           <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
             {build.domain}
           </p>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{build.summary}</p>
+          <p className="mt-3 line-clamp-2 max-w-3xl text-sm leading-relaxed text-muted">
+            {build.summary}
+          </p>
 
-          {/* Progress indicator */}
+          {/* Animated progress indicator */}
           <div className="mt-6">
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
               <span>Build Progress</span>
               <span className="text-teal">{build.progress}%</span>
             </div>
-            <div className="mt-1.5 h-px w-full overflow-hidden bg-hairline">
+            <div className="mt-1.5 h-[2px] w-full overflow-hidden bg-hairline">
               <div
-                style={{ width: `${build.progress}%` }}
-                className="h-full bg-teal transition-all duration-700"
+                data-progress-fill
+                style={{ width: `${build.progress}%`, transformOrigin: "left center" }}
+                className="h-full bg-teal will-change-transform"
               />
             </div>
           </div>
@@ -219,34 +222,85 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
-  const quickRef = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null);
+  const lastXRef = useRef<number>(0);
+  const tiltTimerRef = useRef<number | null>(null);
+  const quickRef = useRef<{
+    x: gsap.QuickToFunc;
+    y: gsap.QuickToFunc;
+    rotate: gsap.QuickToFunc;
+  } | null>(null);
 
   const showBuilt = filter === "All Trajectory" || filter === "Built";
   const showBuilding = filter === "All Trajectory" || filter === "Building Now";
   const showFuture = filter === "All Trajectory" || filter === "Future Path";
 
-  // Scroll-safe GSAP reveals re-scoped whenever filter toggles chapters
+  // Scroll-safe GSAP reveals + live-drawing vertical rails + animated progress bars
   useEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     const ctx = gsap.context(() => {
       setupScrollReveals(root);
+
+      if (!prefersReducedMotion()) {
+        gsap.utils.toArray<HTMLElement>("[data-rail-draw]", root).forEach((rail) => {
+          gsap.fromTo(
+            rail,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              transformOrigin: "top center",
+              scrollTrigger: {
+                trigger: rail,
+                start: "top 85%",
+                end: "bottom 55%",
+                scrub: 0.45,
+              },
+            },
+          );
+        });
+
+        gsap.utils.toArray<HTMLElement>("[data-progress-fill]", root).forEach((bar) => {
+          gsap.fromTo(
+            bar,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 1.05,
+              ease: "power3.out",
+              transformOrigin: "left center",
+              scrollTrigger: {
+                trigger: bar,
+                start: "top 92%",
+                once: true,
+              },
+            },
+          );
+        });
+      }
     }, root);
     return () => ctx.revert();
   }, [filter]);
 
-  // Persistent GSAP `quickTo` cursor-tracking preview frame
+  // Persistent GSAP `quickTo` cursor-tracking preview frame with velocity tilt
   useEffect(() => {
     const el = previewRef.current;
     if (!el || !canHover || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      gsap.set(el, { autoAlpha: 0, scale: 0.88, clipPath: "inset(6% 6% 6% 6% round 12px)" });
+      gsap.set(el, {
+        autoAlpha: 0,
+        scale: 0.88,
+        rotate: 0,
+        clipPath: "inset(6% 6% 6% 6% round 12px)",
+      });
       quickRef.current = {
-        x: gsap.quickTo(el, "x", { duration: 0.45, ease: "power3.out" }),
-        y: gsap.quickTo(el, "y", { duration: 0.45, ease: "power3.out" }),
+        x: gsap.quickTo(el, "x", { duration: 0.42, ease: "power3.out" }),
+        y: gsap.quickTo(el, "y", { duration: 0.42, ease: "power3.out" }),
+        rotate: gsap.quickTo(el, "rotate", { duration: 0.35, ease: "power2.out" }),
       };
     }, el);
     return () => {
+      if (tiltTimerRef.current) window.clearTimeout(tiltTimerRef.current);
       quickRef.current = null;
       ctx.revert();
     };
@@ -289,8 +343,16 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
     const maxX = window.innerWidth - cardW - 24;
     const targetX = Math.min(e.clientX + 28, maxX);
     const targetY = Math.max(24, Math.min(e.clientY - cardH / 2, window.innerHeight - cardH - 24));
+    const dx = lastXRef.current ? e.clientX - lastXRef.current : 0;
+    lastXRef.current = e.clientX;
+    const tilt = Math.max(-4, Math.min(4, dx * 0.22));
     quickRef.current.x(targetX);
     quickRef.current.y(targetY);
+    quickRef.current.rotate(tilt);
+    if (tiltTimerRef.current) window.clearTimeout(tiltTimerRef.current);
+    tiltTimerRef.current = window.setTimeout(() => {
+      quickRef.current?.rotate(0);
+    }, 90);
   };
 
   const handleNavigate = useCallback(
@@ -325,14 +387,13 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
             >
               Past Impact, Active Lab &amp; Horizon
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
               <span className="hidden md:inline">
-                Follow the trajectory from deployed hardware to active SiT lab builds and what
-                comes next. Hover any built row to preview its hardware; click to open full specs.
+                Deployed hardware, active SiT builds, and next horizons. Hover to preview; click
+                for specs.
               </span>
               <span className="md:hidden">
-                Follow the trajectory from deployed hardware to active SiT lab builds and the
-                horizon ahead. Tap any built card for full specs.
+                Deployed hardware, active SiT builds, and next horizons. Tap any card for specs.
               </span>
             </p>
           </div>
@@ -371,8 +432,9 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
           {showBuilt && (
             <div className="relative pl-7 sm:pl-9">
               <div
+                data-rail-draw
                 aria-hidden
-                className="absolute bottom-0 left-[7px] top-2 w-px bg-gradient-to-b from-ink/70 via-ink/40 to-teal"
+                className="absolute bottom-0 left-[7px] top-2 w-px origin-top bg-gradient-to-b from-ink/70 via-ink/40 to-teal will-change-transform"
               />
 
               <div className="relative mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -523,9 +585,10 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
           {showBuilding && (
             <div className={cn("relative pl-7 sm:pl-9", showBuilt ? "pt-16 sm:pt-24" : "")}>
               <div
+                data-rail-draw
                 aria-hidden
                 className={cn(
-                  "absolute left-[7px] w-px bg-gradient-to-b from-teal via-teal-bright to-teal/40",
+                  "absolute left-[7px] w-px origin-top bg-gradient-to-b from-teal via-teal-bright to-teal/40 will-change-transform",
                   showBuilt ? "top-0" : "top-2",
                   showFuture ? "bottom-0" : "bottom-4",
                 )}
@@ -593,7 +656,7 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 {futurePathway.map((milestone, idx) => {
                   const restOpacity =
-                    idx === 0 ? "opacity-[0.68]" : idx === 1 ? "opacity-[0.64]" : "opacity-[0.60]";
+                    idx === 0 ? "opacity-[0.72]" : idx === 1 ? "opacity-[0.68]" : "opacity-[0.64]";
                   return (
                     <article key={milestone.id} data-reveal className="relative">
                       {idx === 0 && (
@@ -620,7 +683,7 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
                           <h4 className="mt-4 text-lg font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-teal">
                             {milestone.title}
                           </h4>
-                          <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted">
                             {milestone.summary}
                           </p>
                         </div>

@@ -46,10 +46,8 @@ export default function EngineeringProjectsSection() {
             >
               Engineering Projects
             </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-              Documented functional prototypes across automated pigment dosing, AI-assisted mobile
-              surveillance, and CAD/CAM-inspired autonomous cleaning. Every photograph shows the
-              actual built hardware.
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+              Documented R&amp;D prototypes captured with authentic hardware photography.
             </p>
           </div>
 
@@ -77,6 +75,7 @@ export default function EngineeringProjectsSection() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  data-reveal-img
                   src={project.heroImage.src}
                   alt={project.heroImage.alt}
                   loading="lazy"
@@ -116,27 +115,39 @@ export default function EngineeringProjectsSection() {
                     <Link href={`/projects/${project.slug}`}>{project.title}</Link>
                   </h3>
 
-                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">
+                  <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted">
                     {project.intro}
                   </p>
 
                   <ul className="mt-5 flex flex-wrap gap-1.5">
-                    {project.domainTags.map((tag) => {
-                      const isExperimental = tag.toLowerCase().includes("experimental");
-                      return (
-                        <li
-                          key={tag}
-                          className={cn(
-                            "rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em]",
-                            isExperimental
-                              ? "border-amber/45 bg-amber/12 font-medium text-ink"
-                              : "border-hairline bg-paper text-ink/80",
-                          )}
-                        >
-                          {tag}
-                        </li>
+                    {(() => {
+                      const experimental = project.domainTags.filter((t) =>
+                        t.toLowerCase().includes("experimental"),
                       );
-                    })}
+                      const standard = project.domainTags.filter(
+                        (t) => !t.toLowerCase().includes("experimental"),
+                      );
+                      const displayTags = [
+                        ...standard.slice(0, Math.max(0, 4 - experimental.length)),
+                        ...experimental,
+                      ].slice(0, 4);
+                      return displayTags.map((tag) => {
+                        const isExperimental = tag.toLowerCase().includes("experimental");
+                        return (
+                          <li
+                            key={tag}
+                            className={cn(
+                              "rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em]",
+                              isExperimental
+                                ? "border-amber/45 bg-amber/12 font-medium text-ink"
+                                : "border-hairline bg-paper text-ink/80",
+                            )}
+                          >
+                            {tag}
+                          </li>
+                        );
+                      });
+                    })()}
                   </ul>
                 </div>
 

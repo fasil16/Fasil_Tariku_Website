@@ -25,6 +25,7 @@ function MediaThumbnail({ item }: { item: MediaItem }) {
     return (
       <div className="relative aspect-[4/3] w-full">
         <Image
+          data-reveal-img
           src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
           alt={item.title}
           fill
@@ -134,7 +135,9 @@ export default function MediaSection() {
                   <h3 className="mt-2 text-lg font-semibold leading-snug tracking-tight text-ink transition-colors group-hover:text-teal">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+                    {item.description}
+                  </p>
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t border-hairline pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/80">

@@ -74,10 +74,9 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
                 Take the portfolio offline on Android.
               </h2>
 
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-mist sm:text-base">
-                A custom-built Flutter companion app engineered like a precision instrument —
-                packed with touch-interactive CAD schematics, gyroscope parallax, a 3D flip-to-QR
-                digital ID card, and an instant on-device CV PDF generator.
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-mist sm:text-base">
+                Offline Flutter companion with interactive CAD schematics, gyroscope parallax,
+                flip-to-QR ID card, and instant CV PDF export.
               </p>
 
               {/* Feature highlights grid */}
@@ -119,8 +118,7 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
               </div>
 
               <p className="mt-4 font-mono text-[10px] leading-relaxed text-mist">
-                {androidApp.minAndroid} · Package: {androidApp.packageName} · Allow &ldquo;Install
-                unknown apps&rdquo; in your browser when opening the APK.
+                {androidApp.minAndroid} · {androidApp.packageName}
               </p>
             </div>
 

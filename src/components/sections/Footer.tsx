@@ -61,13 +61,13 @@ export default function Footer() {
           curve,
           { attr: { d: "M0 0 Q720 120 1440 0 L1440 120 L0 120 Z" } },
           {
-            attr: { d: "M0 0 Q720 20 1440 0 L1440 120 L0 120 Z" },
+            attr: { d: "M0 0 Q720 16 1440 0 L1440 120 L0 120 Z" },
             ease: "none",
             scrollTrigger: {
               trigger: root,
               start: "top bottom",
-              end: "top 40%",
-              scrub: 0.6,
+              end: "top 38%",
+              scrub: 0.5,
             },
           },
         );

@@ -78,13 +78,23 @@ export const viewport: Viewport = {
 /**
  * Runs synchronously before first paint:
  * skips the intro curtain for returning visitors in the same session,
- * for users with prefers-reduced-motion enabled, and on /cv.
+ * for users who opted into reduced motion on this site, and on sub-routes.
+ * Uses plain string checks (no regex escaping inside template literals).
  */
 const preloaderGuardScript = `
 (function () {
   try {
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var isSub = /^\/(cv|admin|updates|projects)(\/|$)/.test(window.location.pathname);
+    var p = window.location.pathname || '';
+    var isSub =
+      p === '/cv' || p.indexOf('/cv/') === 0 ||
+      p === '/admin' || p.indexOf('/admin/') === 0 ||
+      p === '/updates' || p.indexOf('/updates/') === 0 ||
+      p === '/projects' || p.indexOf('/projects/') === 0;
+    var reduced = false;
+    try {
+      reduced = localStorage.getItem('ftw-motion') === 'reduced';
+      if (reduced) document.documentElement.dataset.motion = 'reduced';
+    } catch (e) {}
     if (reduced || isSub || sessionStorage.getItem('ftw-greeted') === '1') {
       document.documentElement.dataset.greeted = '1';
     } else {

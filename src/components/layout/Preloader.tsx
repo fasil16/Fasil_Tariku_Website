@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
+import { CURTAIN_EXIT_EVENT, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 
 const WORDS = [
   { text: "Hello.", ethiopic: false },
@@ -12,10 +12,9 @@ const WORDS = [
 ];
 
 /**
- * Ultra-crisp session-once GSAP entrance curtain (<1s word sequence):
+ * Ultra-crisp session-once GSAP entrance curtain (<1.2s word sequence):
  * Hello. → ሰላም. → Akkam. → Fasil Tariku → elastic concave curve sweep upward.
- * Returning visitors and reduced-motion users never see it (`html[data-greeted]`
- * set synchronously in `<head>` hides `.preloader` via CSS before first paint).
+ * Never gets stuck: uses a hard 2400ms failsafe and unmounts immediately on skip/reduced/sub-route.
  */
 export default function Preloader() {
   const pathname = usePathname();
@@ -38,9 +37,13 @@ export default function Preloader() {
     exitingRef.current = true;
     tlRef.current?.kill();
 
+    // Notify Hero so masked headline entrance syncs cleanly with curtain exit
+    window.dispatchEvent(new Event(CURTAIN_EXIT_EVENT));
+
     const curtain = curtainRef.current;
     const curve = pathRef.current;
     if (!curtain || prefersReducedMotion()) {
+      document.documentElement.dataset.greeted = "1";
       setDone(true);
       ScrollTrigger.refresh();
       return;
@@ -48,6 +51,7 @@ export default function Preloader() {
 
     const exitTl = gsap.timeline({
       onComplete: () => {
+        document.documentElement.dataset.greeted = "1";
         setDone(true);
         ScrollTrigger.refresh();
       },
@@ -64,14 +68,33 @@ export default function Preloader() {
 
   useEffect(() => {
     if (skipRoute || done) return;
+
+    // Never leave the fixed overlay mounted if already greeted or motion is reduced
     if (document.documentElement.dataset.greeted === "1" || prefersReducedMotion()) {
-      return;
+      document.documentElement.dataset.greeted = "1";
+      const raf = window.requestAnimationFrame(() => {
+        window.dispatchEvent(new Event(CURTAIN_EXIT_EVENT));
+        setDone(true);
+      });
+      return () => window.cancelAnimationFrame(raf);
     }
 
     const curtain = curtainRef.current;
     const wordEl = wordRef.current;
     const textEl = textRef.current;
-    if (!curtain || !wordEl || !textEl) return;
+    if (!curtain || !wordEl || !textEl) {
+      const raf = window.requestAnimationFrame(() => {
+        document.documentElement.dataset.greeted = "1";
+        window.dispatchEvent(new Event(CURTAIN_EXIT_EVENT));
+        setDone(true);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    // Hard failsafe ensures the curtain can never block the viewport
+    const failsafe = window.setTimeout(() => {
+      runExit();
+    }, 2400);
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ onComplete: runExit });
@@ -85,22 +108,22 @@ export default function Preloader() {
         if (idx === 0) {
           tl.fromTo(
             wordEl,
-            { opacity: 0, y: 12 },
-            { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" },
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" },
           );
           tl.to({}, { duration: 0.16 });
         } else if (idx === WORDS.length - 1) {
           tl.fromTo(
             wordEl,
-            { opacity: 0.2, y: 8 },
-            { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" },
+            { opacity: 0.2, y: 10 },
+            { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" },
           );
           tl.to({}, { duration: 0.22 });
         } else {
           tl.fromTo(
             wordEl,
-            { opacity: 0.2, y: 8 },
-            { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" },
+            { opacity: 0.2, y: 10 },
+            { opacity: 1, y: 0, duration: 0.15, ease: "power2.out" },
           );
           tl.to({}, { duration: 0.14 });
         }
@@ -108,6 +131,7 @@ export default function Preloader() {
     }, curtain);
 
     return () => {
+      window.clearTimeout(failsafe);
       tlRef.current?.kill();
       ctx.revert();
     };

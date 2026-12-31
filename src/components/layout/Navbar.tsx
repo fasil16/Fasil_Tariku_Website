@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { contact, navLinks, profile } from "@/data/portfolio";
 import { cn, useScrollTo } from "@/lib/client-utils";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, MOTION_EVENT, prefersReducedMotion, setReducedMotionPreference } from "@/lib/gsap";
 import { TelegramIcon } from "@/components/ui/BrandIcons";
 import LiveClock from "./LiveClock";
 import MagneticButton from "./MagneticButton";
@@ -51,7 +51,18 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [rendered, setRendered] = useState(false);
+  const [motionReduced, setMotionReduced] = useState(false);
   const scrollTo = useScrollTo();
+
+  useEffect(() => {
+    const sync = () => setMotionReduced(prefersReducedMotion());
+    const raf = window.requestAnimationFrame(sync);
+    window.addEventListener(MOTION_EVENT, sync);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener(MOTION_EVENT, sync);
+    };
+  }, []);
 
   const toggleWrapRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
@@ -311,12 +322,27 @@ export default function Navbar() {
             </div>
 
             <div className="space-y-6 border-t border-line-dark pt-6">
-              <div>
-                <p className="micro text-mist">Location &amp; Local Time</p>
-                <div className="mt-2 flex flex-col gap-1 text-xs text-snow/80">
-                  <LiveClock />
-                  <span className="font-mono text-[11px] text-mist">{profile.coordinates}</span>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="micro text-mist">Location &amp; Local Time</p>
+                  <div className="mt-2 flex flex-col gap-1 text-xs text-snow/80">
+                    <LiveClock />
+                    <span className="font-mono text-[11px] text-mist">{profile.coordinates}</span>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setReducedMotionPreference(!motionReduced)}
+                  aria-pressed={!motionReduced}
+                  className={cn(
+                    "shrink-0 cursor-pointer rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors",
+                    motionReduced
+                      ? "border-line-dark bg-elevated text-mist hover:border-teal-bright/50 hover:text-snow"
+                      : "border-teal-bright/50 bg-teal-bright/10 text-teal-bright hover:bg-teal-bright/20",
+                  )}
+                >
+                  Motion: {motionReduced ? "Reduced" : "ON"}
+                </button>
               </div>
               <div>
                 <p className="micro text-mist">Connect</p>

@@ -48,9 +48,8 @@ export default function DispatchesSection({ items }: DispatchesSectionProps) {
             >
               Latest Updates &amp; News
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-              Project milestones, SiT lab notes, awards, workshops, and announcements directly from
-              Addis Ababa.
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+              SiT lab milestones, awards, and field notes from Addis Ababa.
             </p>
           </div>
 

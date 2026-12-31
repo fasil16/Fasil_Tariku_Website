@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode, type PointerEvent, type MouseEvent } from "react";
 import { cn } from "@/lib/client-utils";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, MOTION_EVENT, prefersReducedMotion } from "@/lib/gsap";
 
 interface MagneticButtonProps {
   children: ReactNode;
@@ -47,20 +47,32 @@ export default function MagneticButton({
   useEffect(() => {
     const shell = shellRef.current;
     const label = labelRef.current;
-    if (!shell || !label || prefersReducedMotion()) return;
+    if (!shell || !label) return;
 
-    const ctx = gsap.context(() => {
-      quickRef.current = {
-        sx: gsap.quickTo(shell, "x", { duration: 0.65, ease: "power3.out" }),
-        sy: gsap.quickTo(shell, "y", { duration: 0.65, ease: "power3.out" }),
-        lx: gsap.quickTo(label, "x", { duration: 0.55, ease: "power3.out" }),
-        ly: gsap.quickTo(label, "y", { duration: 0.55, ease: "power3.out" }),
-      };
-    }, shell);
-
-    return () => {
+    let ctx: gsap.Context | null = null;
+    const bind = () => {
+      ctx?.revert();
       quickRef.current = null;
-      ctx.revert();
+      if (prefersReducedMotion()) {
+        gsap.set([shell, label], { x: 0, y: 0 });
+        return;
+      }
+      ctx = gsap.context(() => {
+        quickRef.current = {
+          sx: gsap.quickTo(shell, "x", { duration: 0.65, ease: "power3.out" }),
+          sy: gsap.quickTo(shell, "y", { duration: 0.65, ease: "power3.out" }),
+          lx: gsap.quickTo(label, "x", { duration: 0.55, ease: "power3.out" }),
+          ly: gsap.quickTo(label, "y", { duration: 0.55, ease: "power3.out" }),
+        };
+      }, shell);
+    };
+
+    bind();
+    window.addEventListener(MOTION_EVENT, bind);
+    return () => {
+      window.removeEventListener(MOTION_EVENT, bind);
+      quickRef.current = null;
+      ctx?.revert();
     };
   }, []);
 

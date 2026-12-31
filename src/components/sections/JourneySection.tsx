@@ -7,7 +7,6 @@ import {
   education,
   experience,
   fellowships,
-  profile,
   type Experience,
 } from "@/data/portfolio";
 import { evidenceById, MAKERSPACE_TEAM_PHOTO, type EvidenceItem } from "@/data/evidence";
@@ -121,8 +120,9 @@ export default function JourneySection() {
               <h2 className="display-tight mt-3 text-[clamp(2rem,3.6vw,3.1rem)] font-semibold text-snow">
                 Laboratory, Academic &amp; Venture Leadership
               </h2>
-              <p className="mt-5 text-sm leading-relaxed text-mist sm:text-[15px]">
-                {profile.bio}
+              <p className="mt-5 line-clamp-3 text-sm leading-relaxed text-mist sm:text-[15px]">
+                Lab Supervisor at SiT in Addis Ababa. Former BDU lecturer building medical devices,
+                open-source fabrication tools, and mentoring ventures.
               </p>
 
               {/* Scroll-spy nav pills */}
@@ -257,7 +257,7 @@ export default function JourneySection() {
                         {item.org}
                         {item.location ? ` · ${item.location}` : ""}
                       </p>
-                      <p className="mt-3 text-sm leading-relaxed text-snow/80">
+                      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-snow/80">
                         {item.description}
                       </p>
                       <div className="mt-4 flex flex-wrap gap-2">
@@ -316,7 +316,9 @@ export default function JourneySection() {
                         <h3 className="mt-2.5 text-base font-semibold leading-snug tracking-tight text-snow transition-colors group-hover:text-teal-bright sm:text-lg">
                           {f.title}
                         </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-mist">{f.description}</p>
+                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-mist">
+                          {f.description}
+                        </p>
                       </div>
                       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap gap-1.5">

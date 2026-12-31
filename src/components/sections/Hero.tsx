@@ -6,56 +6,76 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { contact, profile } from "@/data/portfolio";
 import { useScrollTo } from "@/lib/client-utils";
-import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
+import {
+  CURTAIN_EXIT_EVENT,
+  gsap,
+  MOTION_EVENT,
+  prefersReducedMotion,
+  ScrollTrigger,
+} from "@/lib/gsap";
 import MagneticButton from "@/components/layout/MagneticButton";
 import { LinkedInIcon, TelegramIcon, YouTubeIcon } from "@/components/ui/BrandIcons";
 import { PortraitFallback } from "@/components/visuals/ProjectBlueprints";
 
-// Lazy-loaded off the critical path; strictly client-only with graceful CSS fallback.
+// Lazy-loaded client-only interactive 3D/2D architectural canvas.
 const PrecisionThreeCanvas = dynamic(
   () => import("@/components/visuals/PrecisionThreeCanvas"),
   { ssr: false },
 );
 
 /**
- * Kinetic marquee driven by `gsap.ticker` and `ScrollTrigger` velocity/direction:
- * drifts effortlessly at rest and accelerates/reverses in sync with vertical scroll.
+ * Velocity-reactive kinetic marquee driven by `gsap.ticker` + `ScrollTrigger`.
+ * Moves smoothly at rest and speeds up / reverses direction on scroll.
  */
 function VelocityMarquee({ text }: { text: string }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || prefersReducedMotion()) return;
+    if (!track) return;
 
+    let trigger: ScrollTrigger | null = null;
     let progress = 0;
     let direction = 1;
     let velocityBoost = 0;
 
-    const trigger = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => {
-        if (self.direction === 1 || self.direction === -1) {
-          direction = self.direction;
-        }
-        const v = Math.abs(self.getVelocity());
-        velocityBoost = Math.min(v / 420, 4.5);
-      },
-    });
-
     const tick = (_time: number, deltaMs: number) => {
+      if (prefersReducedMotion()) return;
       const dt = Math.min(deltaMs, 64) / 1000;
-      const speed = 1.65 + velocityBoost;
-      velocityBoost *= 0.9;
+      const speed = 2.4 + velocityBoost;
+      velocityBoost *= 0.91;
       progress = (progress + direction * speed * dt + 50) % 50;
       gsap.set(track, { xPercent: -progress });
     };
 
-    gsap.ticker.add(tick);
-    return () => {
+    const setup = () => {
+      trigger?.kill();
       gsap.ticker.remove(tick);
-      trigger.kill();
+      if (prefersReducedMotion()) {
+        gsap.set(track, { xPercent: 0 });
+        return;
+      }
+      trigger = ScrollTrigger.create({
+        start: 0,
+        end: "max",
+        onUpdate: (self) => {
+          if (self.direction === 1 || self.direction === -1) {
+            direction = self.direction;
+          }
+          const v = Math.abs(self.getVelocity());
+          velocityBoost = Math.min(v / 320, 6.2);
+        },
+      });
+      gsap.ticker.add(tick);
+    };
+
+    setup();
+    window.addEventListener(MOTION_EVENT, setup);
+
+    return () => {
+      window.removeEventListener(MOTION_EVENT, setup);
+      gsap.ticker.remove(tick);
+      trigger?.kill();
     };
   }, []);
 
@@ -72,7 +92,7 @@ function VelocityMarquee({ text }: { text: string }) {
     >
       <div
         ref={trackRef}
-        className="flex w-max whitespace-nowrap font-sans text-[clamp(2.6rem,7.4vw,6.4rem)] font-medium leading-none tracking-[-0.045em] text-ink/[0.085] will-change-transform"
+        className="flex w-max whitespace-nowrap font-sans text-[clamp(2.6rem,7.4vw,6.4rem)] font-medium leading-none tracking-[-0.045em] text-ink/[0.11] will-change-transform"
       >
         <div className="flex shrink-0">{repeated}</div>
         <div className="flex shrink-0">{repeated}</div>
@@ -81,9 +101,10 @@ function VelocityMarquee({ text }: { text: string }) {
   );
 }
 
+const HEADLINE_LINES = ["Engineering life-saving", "hardware from local", "resources."];
+
 export default function Hero({
   hasPortrait,
-  latestSignalTitle,
 }: {
   hasPortrait: boolean;
   latestSignalTitle?: string | null;
@@ -91,6 +112,8 @@ export default function Hero({
   const scrollTo = useScrollTo();
   const heroRef = useRef<HTMLElement | null>(null);
   const portraitWrapRef = useRef<HTMLDivElement | null>(null);
+  const portraitImgRef = useRef<HTMLDivElement | null>(null);
+  const ctaPopRef = useRef<HTMLDivElement | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
 
   const portraitSrc = hasPortrait ? profile.portrait : profile.profileImageUrl || "";
@@ -98,39 +121,113 @@ export default function Hero({
 
   useEffect(() => {
     const hero = heroRef.current;
-    if (!hero || prefersReducedMotion()) return;
+    if (!hero) return;
 
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>("[data-hero-enter]", hero);
-      gsap.fromTo(
-        items,
-        { opacity: 0.92, y: 18 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.78,
-          stagger: 0.07,
-          delay: 0.08,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        },
-      );
+    let played = false;
+    let ctx: gsap.Context | null = null;
 
-      if (portraitWrapRef.current) {
-        gsap.to(portraitWrapRef.current, {
-          y: 44,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
+    const runEntrance = () => {
+      if (played) return;
+      played = true;
+
+      ctx?.revert();
+      ctx = gsap.context(() => {
+        if (prefersReducedMotion()) return;
+
+        const lines = gsap.utils.toArray<HTMLElement>("[data-hero-line]", hero);
+        const items = gsap.utils.toArray<HTMLElement>("[data-hero-enter]", hero);
+
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        tl.fromTo(
+          items[0],
+          { opacity: 0.2, y: 18 },
+          { opacity: 1, y: 0, duration: 0.6, clearProps: "transform,opacity" },
+          0,
+        );
+
+        tl.fromTo(
+          lines,
+          { yPercent: 108, opacity: 0.2 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.09,
+            ease: "power4.out",
+            clearProps: "transform,opacity",
           },
-        });
-      }
-    }, hero);
+          0.08,
+        );
 
-    return () => ctx.revert();
+        if (items.length > 1) {
+          tl.fromTo(
+            items.slice(1),
+            { opacity: 0.2, y: 26 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.72,
+              stagger: 0.08,
+              clearProps: "transform,opacity",
+            },
+            0.28,
+          );
+        }
+
+        if (portraitImgRef.current) {
+          tl.fromTo(
+            portraitImgRef.current,
+            { scale: 1.09 },
+            { scale: 1, duration: 1.1, ease: "power3.out", clearProps: "transform" },
+            0.12,
+          );
+        }
+
+        if (ctaPopRef.current) {
+          tl.fromTo(
+            ctaPopRef.current,
+            { scale: 0.72, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.65,
+              ease: "back.out(1.7)",
+              clearProps: "transform,opacity",
+            },
+            0.42,
+          );
+        }
+
+        if (portraitWrapRef.current) {
+          gsap.to(portraitWrapRef.current, {
+            y: 52,
+            ease: "none",
+            scrollTrigger: {
+              trigger: hero,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+        }
+      }, hero);
+    };
+
+    // Sync with preloader curtain exit if active; otherwise start immediately
+    const onExit = () => runEntrance();
+    window.addEventListener(CURTAIN_EXIT_EVENT, onExit, { once: true });
+
+    const preloaderPresent =
+      document.documentElement.dataset.greeted !== "1" && !prefersReducedMotion();
+
+    const fallbackTimer = window.setTimeout(runEntrance, preloaderPresent ? 1800 : 40);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      window.removeEventListener(CURTAIN_EXIT_EVENT, onExit);
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -139,55 +236,51 @@ export default function Hero({
       ref={heroRef}
       className="relative flex min-h-svh flex-col justify-between bg-paper pt-20 text-ink sm:pt-24"
     >
-      {/* Clean CSS architectural grid fallback (always visible on mobile/touch/reduced-motion) */}
+      {/* Subtle static grid base behind canvas */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.28]"
+        className="pointer-events-none absolute inset-0 opacity-[0.25]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(17,19,23,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,23,0.035) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(17,19,23,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,23,0.03) 1px, transparent 1px)",
           backgroundSize: "72px 72px",
           maskImage: "radial-gradient(ellipse 75% 65% at 75% 35%, black, transparent 78%)",
           WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 75% 35%, black, transparent 78%)",
         }}
       />
 
-      {/* Restrained ThreeUI CAD wireframe & calibration datum rings (desktop fine-pointer) */}
+      {/* Interactive 3D CAD wireframe & rotating precision gimbal (with 2D Canvas fallback) */}
       <PrecisionThreeCanvas />
 
       <div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-10 px-5 pb-8 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-12 lg:pb-10">
-        {/* Left / Main Editorial Headline */}
+        {/* Left / Main Editorial Headline — lean, high-impact */}
         <div className="lg:col-span-7 lg:pr-8 xl:col-span-8 xl:pr-12">
           <div data-hero-enter className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-card/85 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/80 backdrop-blur-[2px] sm:text-[11px]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-card/90 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/85 backdrop-blur-[2px] sm:text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-teal" />
               {profile.eyebrow}
             </span>
-            {latestSignalTitle && (
-              <button
-                type="button"
-                onClick={() => scrollTo("#updates")}
-                className="inline-flex max-w-full cursor-pointer items-center gap-2 rounded-full border border-hairline bg-card/85 px-3.5 py-1.5 font-mono text-[10px] text-ink/75 transition-colors hover:border-teal hover:text-teal"
-              >
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
-                <span className="truncate">Latest: {latestSignalTitle}</span>
-                <span aria-hidden>→</span>
-              </button>
-            )}
           </div>
 
           <h1
-            data-hero-enter
-            className="display-tight mt-5 text-[clamp(2.75rem,6.3vw,5.85rem)] font-semibold text-ink"
+            className="display-tight mt-5 text-[clamp(2.5rem,5.2vw,5.15rem)] font-semibold text-ink"
+            aria-label={profile.headline}
           >
-            {profile.headline}
+            {HEADLINE_LINES.map((line) => (
+              <span key={line} className="block overflow-hidden pb-[0.06em]">
+                <span data-hero-line className="block will-change-transform">
+                  {line}
+                </span>
+              </span>
+            ))}
           </h1>
 
           <p
             data-hero-enter
-            className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-muted sm:text-[17px]"
+            className="mt-5 max-w-xl text-[15.5px] leading-relaxed text-muted sm:text-[17px]"
           >
-            {profile.subcopy}
+            Lab Supervisor at SiT, Addis Ababa. Former BDU lecturer building medical devices and
+            open-source fabrication tools.
           </p>
 
           <div
@@ -258,20 +351,22 @@ export default function Hero({
             className="relative mx-auto max-w-[360px] will-change-transform lg:ml-auto lg:mr-0 lg:max-w-none"
           >
             <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-hairline bg-obsidian">
-              {showPhoto ? (
-                <Image
-                  src={portraitSrc}
-                  alt={profile.name}
-                  fill
-                  priority
-                  unoptimized={!hasPortrait}
-                  sizes="(max-width: 1024px) 360px, 420px"
-                  onError={() => setImgFailed(true)}
-                  className="object-cover object-top contrast-[1.03] saturate-[0.95] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
-                />
-              ) : (
-                <PortraitFallback />
-              )}
+              <div ref={portraitImgRef} className="relative h-full w-full will-change-transform">
+                {showPhoto ? (
+                  <Image
+                    src={portraitSrc}
+                    alt={profile.name}
+                    fill
+                    priority
+                    unoptimized={!hasPortrait}
+                    sizes="(max-width: 1024px) 360px, 420px"
+                    onError={() => setImgFailed(true)}
+                    className="object-cover object-top contrast-[1.03] saturate-[0.95] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
+                  />
+                ) : (
+                  <PortraitFallback />
+                )}
+              </div>
             </div>
 
             <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
@@ -280,7 +375,10 @@ export default function Hero({
             </div>
 
             {/* Floating circular GSAP Magnetic CTA */}
-            <div className="absolute -left-10 bottom-16 hidden sm:block lg:-left-12 lg:bottom-16">
+            <div
+              ref={ctaPopRef}
+              className="absolute -left-10 bottom-16 hidden will-change-transform sm:block lg:-left-12 lg:bottom-16"
+            >
               <MagneticButton
                 href="#work"
                 onClick={(e) => {
