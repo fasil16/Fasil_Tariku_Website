@@ -8,6 +8,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import type { BlueprintKey } from "@/data/portfolio";
+
 export interface ProjectPhoto {
   src: string;
   alt: string;
@@ -65,11 +67,16 @@ export interface EngineeringProject {
   shortTitle: string;
   classification: string;
   statusNote: string;
+  tier?: "prototype" | "in-development" | "upcoming-flagship";
+  statusBadge?: string;
+  featured?: boolean;
+  blueprint?: BlueprintKey;
   intro: string;
   domainTags: string[];
   accent: EngineeringAccent;
-  heroImage: ProjectPhoto;
+  heroImage?: ProjectPhoto;
   gallery: ProjectPhoto[];
+  galleryNotice?: string;
 
   // Mandatory 9-section technical structure (exact order)
   overview: string[];
@@ -831,6 +838,417 @@ export const engineeringProjects: EngineeringProject[] = [
         "Autonomous indoor floor-cleaning robotics R&D.",
         "Educational testbed linking path planning, CAD/CAM concepts, and differential-drive kinematics.",
         "Extensible mobile platform for structured surface-coverage automation.",
+      ],
+    },
+  },
+
+  /* ── PROJECT 04 ─────────────────────────────────────────────────────────── */
+  {
+    slug: "nexasense-iot-monitoring-system",
+    index: "04",
+    title: "All-in-One IoT Monitoring System (NEXASENSE)",
+    shortTitle: "NEXASENSE IoT Platform",
+    classification: "Active System Architecture · MVP Build",
+    statusBadge: "In Development · MVP Architecture",
+    tier: "in-development",
+    blueprint: "nexasense",
+    statusNote:
+      "Active MVP architecture and firmware development. No deployment counts, uptime figures, or external live-demo links are claimed at this stage.",
+    intro:
+      "An offline-resilient, modular, AI-powered physical monitoring ecosystem uniting water, power, fire safety, and environmental telemetry under one plug-and-play edge hub and dynamic command-center dashboard.",
+    domainTags: [
+      "IoT Platform",
+      "ESP32-S3",
+      "Edge AI",
+      "FastAPI",
+      "TimescaleDB",
+      "MQTT / Modbus",
+      "React",
+    ],
+    accent: {
+      label: "Edge IoT Platform",
+      badgeClass: "border-teal/35 bg-teal/[0.08] text-teal",
+      borderHoverClass: "hover:border-teal/55",
+      dotColor: "#0D9488",
+      softGradient:
+        "linear-gradient(135deg, rgba(13,148,136,0.12) 0%, rgba(14,165,233,0.08) 100%)",
+    },
+    gallery: [],
+    galleryNotice:
+      "Active MVP architecture and firmware development — subsystem hardware photographs and field test logs will be published once bench milestones are validated.",
+
+    overview: [
+      "NEXASENSE is designed as an offline-resilient, modular physical monitoring ecosystem that unifies water systems, electrical power, fire safety, and environmental telemetry inside one cohesive architecture.",
+      "Rather than deploying disconnected single-purpose sensors, the platform pairs a universal ESP32-S3 edge hub (NEXA Core / Core Lite) with auto-identifying, plug-and-play sensor modules and a bilingual English/Amharic React command center.",
+    ],
+    problemAddressed: [
+      "Facilities and campuses frequently rely on isolated, brittle monitoring boxes from incompatible vendors—or have no continuous monitoring at all—making cross-system root-cause diagnosis difficult during power interruptions and infrastructure faults.",
+      "Imported proprietary monitoring systems are expensive to expand and difficult to repair locally when power outages, dust, or damaged sensor nodes disrupt operations.",
+    ],
+    systemArchitecture: {
+      summary:
+        "Standardized plug-and-play sensor modules connect to a universal ESP32-S3 edge hub featuring local outage buffering and deterministic safety guardrails. Data streams over MQTT and Modbus into a FastAPI backend and TimescaleDB time-series store serving a dynamic React command center.",
+      flow: [
+        {
+          label: "Plug-and-Play Sensor Modules",
+          role: "Standardized auto-identifying nodes (NEXA-WATER, NEXA-POWER, plus expandable domain modules) built from affordable, locally replaceable parts.",
+        },
+        {
+          label: "NEXA Core / Core Lite (ESP32-S3)",
+          role: "Universal edge hub handling local acquisition, outage buffering, deterministic safety guardrails, and edge intelligence.",
+        },
+        {
+          label: "MQTT & Modbus Telemetry Bus",
+          role: "Lightweight messaging and industrial protocol layer carrying structured readings from edge nodes to backend services.",
+        },
+        {
+          label: "FastAPI Backend & TimescaleDB",
+          role: "API ingestion, module discovery, and time-series storage designed for multi-domain historical queries.",
+        },
+        {
+          label: "Cross-Domain Intelligence Layer",
+          role: "Anomaly detection and cross-domain correlation (e.g., linking power anomalies directly to water system faults) paired with deterministic guardrails.",
+        },
+        {
+          label: "Dynamic React Command Center",
+          role: "Bilingual (English & Amharic) web UI that dynamically generates workspaces based on whichever modules are installed.",
+        },
+      ],
+      disciplines: [
+        "Embedded IoT (ESP32-S3)",
+        "Edge AI & Correlation",
+        "Industrial Protocols",
+        "Time-Series Backend",
+        "Bilingual UI Design",
+      ],
+    },
+    howItWorks: [
+      {
+        step: "01",
+        title: "Module Auto-Identification",
+        detail:
+          "Connecting a standardized node such as NEXA-WATER or NEXA-POWER lets the universal hub recognize its domain type without manual reconfiguration.",
+      },
+      {
+        step: "02",
+        title: "Offline-Resilient Acquisition",
+        detail:
+          "The ESP32-S3 edge hub collects readings locally, enforces deterministic safety guardrails, and buffers telemetry during connectivity or grid outages.",
+      },
+      {
+        step: "03",
+        title: "Telemetry Transport & Storage",
+        detail:
+          "Structured records move over MQTT and Modbus into the FastAPI service and are persisted in TimescaleDB for time-series analysis.",
+      },
+      {
+        step: "04",
+        title: "Cross-Domain Fault Correlation",
+        detail:
+          "Analytics correlate simultaneous signals across subsystems—such as associating electrical power anomalies directly with water system faults—rather than generating isolated alerts.",
+      },
+      {
+        step: "05",
+        title: "Dynamic Bilingual Workspace",
+        detail:
+          "The React dashboard adapts automatically to the active hardware inventory, presenting unified monitoring views in both English and Amharic.",
+      },
+    ],
+    hardwareComponents: [
+      {
+        name: "NEXA Core / Core Lite Edge Hub",
+        subsystem: "Edge Compute",
+        role: "ESP32-S3-based universal controller for local acquisition, outage buffering, deterministic safety rules, and edge intelligence.",
+      },
+      {
+        name: "NEXA-WATER Module",
+        subsystem: "Domain Sensor Node",
+        role: "Plug-and-play water-system monitoring module using standardized interfaces and locally replaceable parts.",
+      },
+      {
+        name: "NEXA-POWER Module",
+        subsystem: "Domain Sensor Node",
+        role: "Plug-and-play electrical monitoring node feeding power anomaly signals into cross-domain diagnostics.",
+      },
+      {
+        name: "Expandable Fire & Environmental Modules",
+        subsystem: "Modular Expansion",
+        role: "Planned standardized module slots extending coverage to fire safety and environmental conditions under the same hub.",
+      },
+    ],
+    softwareAndTech: [
+      {
+        name: "ESP32-S3 Edge Firmware",
+        group: "Embedded Systems",
+        role: "Local sensor polling, module identification, outage buffering, deterministic safety guardrails, and edge processing.",
+      },
+      {
+        name: "MQTT & Modbus",
+        group: "Telemetry Protocols",
+        role: "Interoperable device-to-hub and hub-to-server communication across IoT and industrial instrumentation.",
+      },
+      {
+        name: "FastAPI",
+        group: "Backend API",
+        role: "Telemetry ingestion, module registry, rule orchestration, and API access for the dashboard.",
+      },
+      {
+        name: "TimescaleDB",
+        group: "Time-Series Database",
+        role: "Structured storage and querying of multi-domain historical sensor streams.",
+      },
+      {
+        name: "Edge AI & Cross-Domain Analytics",
+        group: "Intelligence Layer",
+        role: "Anomaly detection and cross-domain event correlation paired with deterministic safety guardrails.",
+      },
+      {
+        name: "React Command Center (EN / Amharic)",
+        group: "Frontend Dashboard",
+        role: "Dynamically generated workspaces per installed module with bilingual English and Amharic support.",
+      },
+    ],
+    keyFeatures: [
+      {
+        title: "Offline-Resilient Edge Buffering",
+        description:
+          "Continues local acquisition and safety checks during network or power disruptions using local buffering at the ESP32-S3 hub.",
+        status: "Core Prototype",
+      },
+      {
+        title: "Plug-and-Play Modular Ecosystem",
+        description:
+          "Auto-identifying domain modules (NEXA-WATER, NEXA-POWER, expandable slots) designed around locally replaceable components.",
+        status: "Core Prototype",
+      },
+      {
+        title: "Cross-Domain Anomaly Correlation",
+        description:
+          "Connects events across domains (such as linking electrical faults directly to water system issues) with deterministic guardrails.",
+        status: "Core Prototype",
+      },
+      {
+        title: "Dynamic Bilingual Dashboard",
+        description:
+          "React UI builds monitoring workspaces automatically per installed module in both English and Amharic.",
+        status: "Core Prototype",
+      },
+    ],
+    innovationAndApplications: {
+      innovation: [
+        "Consolidates water, power, fire safety, and environmental telemetry under one universal edge architecture instead of siloed proprietary devices.",
+        "Pairs AI-assisted cross-domain correlation with deterministic safety guardrails so critical decisions never depend blindly on black-box models.",
+        "Designed specifically for repairability, outage resilience, and bilingual English/Amharic accessibility.",
+      ],
+      applications: [
+        "Universities, engineering laboratories, and makerspace facility monitoring.",
+        "Small industrial workshops, clinics, and commercial buildings needing unified utility and safety visibility.",
+        "Smart infrastructure pilot programs where offline continuity and local maintainability matter.",
+      ],
+    },
+  },
+
+  /* ── PROJECT 05 ─────────────────────────────────────────────────────────── */
+  {
+    slug: "electric-kart-ev-platform",
+    index: "05",
+    title: "Electric Kart — Custom EV Platform",
+    shortTitle: "Electric Kart EV",
+    classification: "Flagship Upcoming Mega Project · Architecture Phase",
+    statusBadge: "Upcoming Flagship · Architecture Phase",
+    tier: "upcoming-flagship",
+    featured: true,
+    blueprint: "evkart",
+    statusNote:
+      "Architecture phase — all powertrain, battery, and mechanical specs are currently In Sizing / Pre-Bench Validation. No fabrication photos yet — build log upcoming.",
+    intro:
+      "My largest upcoming multidisciplinary mega project—a ground-up custom electric kart integrating structural chassis fabrication, high-current EV powertrain and BMS integration, safety-critical vehicle control electronics, and live embedded diagnostics.",
+    domainTags: [
+      "Flagship Mega Project",
+      "EV Powertrain",
+      "Embedded Systems",
+      "Mechanical Fabrication",
+      "Telemetry",
+    ],
+    accent: {
+      label: "Flagship EV Mega Project",
+      badgeClass: "border-amber/50 bg-amber/15 text-ink",
+      borderHoverClass: "hover:border-amber/70",
+      dotColor: "#F59E0B",
+      softGradient:
+        "linear-gradient(135deg, rgba(245,158,11,0.14) 0%, rgba(13,148,136,0.12) 100%)",
+    },
+    gallery: [],
+    galleryNotice:
+      "No fabrication photos yet — build log upcoming. All motor, battery pack, range, and speed parameters remain In Sizing / Pre-Bench Validation until physical bench tests are executed.",
+
+    overview: [
+      "The Electric Kart — Custom EV Platform is my largest upcoming multidisciplinary mega project, conceived as a ground-up electric vehicle engineering program combining mechanical fabrication, high-current powertrain integration, safety-critical control electronics, and live embedded diagnostics.",
+      "Every subsystem is currently in the architecture and sizing phase (`In Sizing / Pre-Bench Validation`). Fabrication logs, component specs, and measured test results will be published strictly as subsystems complete staged bench verification.",
+    ],
+    problemAddressed: [
+      "Local hands-on electric-mobility engineering requires more than assembling off-the-shelf consumer kits: students and makers need real exposure to high-current safety interlocks, BMS protection, pre-charge sequencing, brake-priority cutoffs, and serviceable chassis fabrication.",
+      "Designing a workshop-manufacturable EV kart creates a structured platform for integrating mechanical, electrical, thermal, and embedded control disciplines safely.",
+    ],
+    systemArchitecture: {
+      summary:
+        "A modular EV architecture separating mechanical chassis/drivetrain, traction energy & BMS protection, safety-critical embedded Vehicle Control Unit (VCU), and non-intrusive diagnostic telemetry for staged subsystem bench validation.",
+      flow: [
+        {
+          label: "Traction Battery Pack & BMS",
+          role: "Energy storage protected by thermal and overcurrent monitoring (In Sizing / Pre-Bench Validation).",
+        },
+        {
+          label: "Pre-Charge & E-Stop Interlocks",
+          role: "Hardware safety chain enforcing controlled bus energization and immediate latched emergency cutoff.",
+        },
+        {
+          label: "Embedded VCU",
+          role: "Safety-critical vehicle control unit managing throttle mapping, brake-priority cutoff, pre-charge sequencing, and fault handling.",
+        },
+        {
+          label: "Motor Controller & Drive Motor",
+          role: "Programmable inverter/controller driving the electric traction motor (In Sizing / Pre-Bench Validation).",
+        },
+        {
+          label: "Axle Drivetrain, Chassis & Brakes",
+          role: "Workshop-fabricable structural frame, steering geometry, axle transmission, and mechanical braking.",
+        },
+        {
+          label: "Live Telemetry & Diagnostics",
+          role: "Pack voltage, current draw, temperatures, RPM, and speed readout supporting staged subsystem bench testing.",
+        },
+      ],
+      disciplines: [
+        "EV Powertrain & BMS",
+        "Safety-Critical Embedded VCU",
+        "Chassis & Mechanical Fabrication",
+        "High-Current Protection",
+        "Telemetry & Bench Validation",
+      ],
+    },
+    howItWorks: [
+      {
+        step: "01",
+        title: "Interlock & Pre-Charge Check",
+        detail:
+          "Before the high-current traction bus closes, the VCU verifies hardware E-Stop interlocks and executes pre-charge sequencing to protect controller capacitors and contactors.",
+      },
+      {
+        step: "02",
+        title: "Throttle Mapping & Brake Priority",
+        detail:
+          "Driver throttle input is conditioned by the embedded VCU. Mechanical brake actuation triggers a brake-priority cutoff so braking always overrides propulsion commands.",
+      },
+      {
+        step: "03",
+        title: "Powertrain & BMS Protection",
+        detail:
+          "The programmable motor controller delivers torque while the BMS continuously supervises thermal and overcurrent protection boundaries.",
+      },
+      {
+        step: "04",
+        title: "Mechanical Transmission & Braking",
+        detail:
+          "Power routes through the serviceable rear axle drivetrain, guided by workshop-fabricated steering geometry and backed by mechanical braking.",
+      },
+      {
+        step: "05",
+        title: "Staged Telemetry Diagnostics",
+        detail:
+          "Live diagnostics capture pack voltage, current draw, temperatures, RPM, and speed during bench and progressive track validation.",
+      },
+    ],
+    hardwareComponents: [
+      {
+        name: "Custom Structural Chassis Frame",
+        subsystem: "Chassis & Mechanical (In Sizing)",
+        role: "Welded tubular frame, steering geometry, and mounting bays engineered for workshop fabrication and serviceability.",
+      },
+      {
+        name: "Axle Drivetrain & Mechanical Braking",
+        subsystem: "Mechanical (In Sizing)",
+        role: "Rear axle power transmission paired with dedicated mechanical braking system.",
+      },
+      {
+        name: "Electric Drive Motor & Controller",
+        subsystem: "Powertrain (In Sizing / Pre-Bench Validation)",
+        role: "Electric traction motor coupled to a programmable motor controller; ratings remain under sizing.",
+      },
+      {
+        name: "Traction Battery Pack & BMS",
+        subsystem: "Energy Storage (In Sizing / Pre-Bench Validation)",
+        role: "Traction pack paired with a Battery Management System providing thermal and overcurrent protection.",
+      },
+      {
+        name: "Embedded Vehicle Control Unit (VCU)",
+        subsystem: "Control & Safety Electronics",
+        role: "Handles throttle mapping, brake-priority cutoff, pre-charge sequencing, fault states, and hardware E-Stop interlocks.",
+      },
+      {
+        name: "Diagnostic Telemetry Unit",
+        subsystem: "Telemetry & Validation",
+        role: "Monitors pack voltage, current draw, temperatures, RPM, and speed for staged subsystem testing.",
+      },
+    ],
+    softwareAndTech: [
+      {
+        name: "Embedded VCU Safety Firmware",
+        group: "Control & Safety",
+        role: "State machine covering pre-charge sequencing, throttle mapping, brake-priority cutoff, fault latching, and E-Stop interlocks.",
+      },
+      {
+        name: "Motor Controller Configuration",
+        group: "Powertrain",
+        role: "Programmable torque/current limits and fault protection tuned during bench validation.",
+      },
+      {
+        name: "Telemetry & Diagnostics Logging",
+        group: "Validation",
+        role: "Live capture of voltage, current draw, temperatures, RPM, and speed for staged subsystem verification.",
+      },
+      {
+        name: "Mechanical CAD & Structural Sizing",
+        group: "Mechanical Design",
+        role: "Frame layout, steering geometry, component packaging, and workshop fabrication drawings.",
+      },
+    ],
+    keyFeatures: [
+      {
+        title: "Workshop-Fabricable Structural Design",
+        description:
+          "Chassis, steering geometry, axle drivetrain, and mechanical braking conceived for local fabrication and easy maintenance.",
+        status: "Core Prototype",
+      },
+      {
+        title: "BMS Thermal & Overcurrent Protection",
+        description:
+          "Traction battery pack architecture pairs energy delivery with thermal and overcurrent safeguards (In Sizing / Pre-Bench Validation).",
+        status: "Core Prototype",
+      },
+      {
+        title: "Safety-Critical VCU & E-Stop Interlocks",
+        description:
+          "Dedicated control electronics managing throttle mapping, brake-priority cutoff, pre-charge sequencing, fault handling, and E-Stop.",
+        status: "Core Prototype",
+      },
+      {
+        title: "Staged Telemetry Diagnostics",
+        description:
+          "Live readout architecture for pack voltage, current draw, temperatures, RPM, and speed across bench testing stages.",
+        status: "Core Prototype",
+      },
+    ],
+    innovationAndApplications: {
+      innovation: [
+        "Brings disciplined EV safety engineering—pre-charge, brake-priority cutoff, fault latching, BMS thermal/overcurrent limits—into a custom workshop-built platform.",
+        "Integrates mechanical fabrication, high-current electrical systems, embedded VCU firmware, and telemetry diagnostics in one unified flagship build.",
+        "Strictly staged validation plan: no ratings published until confirmed by physical bench testing.",
+      ],
+      applications: [
+        "Hands-on EV powertrain, BMS, and safety-critical embedded systems R&D.",
+        "Open local engineering showcase demonstrating full-stack electric mobility architecture.",
+        "Reusable testbed for future lightweight electric utility vehicle concepts.",
       ],
     },
   },

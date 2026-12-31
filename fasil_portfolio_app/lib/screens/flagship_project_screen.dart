@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
+import '../widgets/engineering_sandboxes.dart';
+import '../widgets/hardware_callout_photo.dart';
 import '../widgets/proof_sheet.dart';
+import '../widgets/schematics/interactive_schematic.dart';
 
 /// Full 9-section technical case-study screen for Flagship R&D Prototypes.
 class FlagshipProjectScreen extends StatelessWidget {
@@ -10,10 +13,12 @@ class FlagshipProjectScreen extends StatelessWidget {
     super.key,
     required this.project,
     required this.isDark,
+    this.blueprintMode = false,
   });
 
   final FlagshipPrototype project;
   final bool isDark;
+  final bool blueprintMode;
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +52,19 @@ class FlagshipProjectScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: accent.withAlpha(22),
+              color: (project.featured ? AppColors.amber : accent).withAlpha(22),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: accent.withAlpha(90)),
+              border: Border.all(
+                color: (project.featured ? AppColors.amber : accent).withAlpha(90),
+              ),
             ),
             child: Text(
-              'FUNCTIONAL R&D PROTOTYPE · NOT A RETAIL PRODUCT',
-              style: AppTheme.mono(size: 9, color: accent, letterSpacing: 1.0),
+              project.statusBadge,
+              style: AppTheme.mono(
+                size: 9,
+                color: project.featured ? AppColors.amber : accent,
+                letterSpacing: 1.0,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -62,50 +73,65 @@ class FlagshipProjectScreen extends StatelessWidget {
           Text(project.intro, style: TextStyle(fontSize: 14, height: 1.5, color: muted)),
           const SizedBox(height: 16),
 
-          // Hero photo (tap to zoom)
-          GestureDetector(
-            onTap: () => showPhotoLightbox(
-              context,
-              photos: project.photos,
-              title: project.shortTitle,
-            ),
-            child: Container(
-              height: 235,
+          // Hero photo (tap to zoom) or live CAD schematic for architecture-only projects
+          if (project.photos.isNotEmpty)
+            GestureDetector(
+              onTap: () => showPhotoLightbox(
+                context,
+                photos: project.photos,
+                title: project.shortTitle,
+              ),
+              child: Container(
+                height: 235,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0A0D12),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    HardwareCalloutPhoto(
+                      assetPath: project.photos.first.assetPath,
+                      blueprintMode: blueprintMode,
+                      padding: const EdgeInsets.all(8),
+                    ),
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withAlpha(190),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${project.photos.length} PHOTOS · ZOOM',
+                          style: AppTheme.mono(size: 9, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            Container(
               decoration: BoxDecoration(
                 color: const Color(0xFF0A0D12),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: border),
+                border: Border.all(
+                  color: (project.featured ? AppColors.amber : accent).withAlpha(105),
+                ),
               ),
               clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Image.asset(
-                      project.photos.first.assetPath,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(190),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        '${project.photos.length} PHOTOS · ZOOM',
-                        style: AppTheme.mono(size: 9, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ],
+              child: InteractiveSchematic(
+                kind: project.schematic ?? SchematicKind.evkart,
+                height: 220,
+                showHint: true,
               ),
             ),
-          ),
           if (project.experimentalNote != null) ...[
             const SizedBox(height: 14),
             Container(
@@ -158,6 +184,14 @@ class FlagshipProjectScreen extends StatelessWidget {
           ),
 
           _BulletSection(numLabel: '04', title: 'HOW IT WORKS', items: project.howItWorks, isDark: isDark),
+          if (project.slug == 'cleanslice-autonomous-cleaning-robot') ...[
+            const SizedBox(height: 12),
+            const CleanSliceSandboxCard(),
+          ],
+          if (project.slug == 'ai-colour-mixing-machine') ...[
+            const SizedBox(height: 12),
+            const ColourMixingSandboxCard(),
+          ],
           _BulletSection(numLabel: '05', title: 'HARDWARE COMPONENTS', items: project.hardware, isDark: isDark),
           _BulletSection(numLabel: '06', title: 'SOFTWARE & TECHNOLOGIES', items: project.software, isDark: isDark),
           _BulletSection(numLabel: '07', title: 'KEY FEATURES & CAPABILITIES', items: project.features, isDark: isDark),
@@ -166,61 +200,93 @@ class FlagshipProjectScreen extends StatelessWidget {
           // 09 Project Gallery
           _SectionHeader(
             numLabel: '09',
-            title: 'PROJECT GALLERY (${project.photos.length} PHOTOS)',
+            title: project.photos.isNotEmpty
+                ? 'PROJECT GALLERY (${project.photos.length} PHOTOS)'
+                : 'PROJECT GALLERY · BUILD LOG UPCOMING',
             accent: accent,
           ),
-          SizedBox(
-            height: 150,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: project.photos.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (_, i) {
-                final p = project.photos[i];
-                return GestureDetector(
-                  onTap: () => showPhotoLightbox(
-                    context,
-                    photos: project.photos,
-                    title: project.shortTitle,
-                    initialIndex: i,
-                  ),
-                  child: Container(
-                    width: 170,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0A0D12),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: border),
+          if (project.photos.isNotEmpty)
+            SizedBox(
+              height: 150,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: project.photos.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (_, i) {
+                  final p = project.photos[i];
+                  return GestureDetector(
+                    onTap: () => showPhotoLightbox(
+                      context,
+                      photos: project.photos,
+                      title: project.shortTitle,
+                      initialIndex: i,
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Image.asset(p.assetPath, fit: BoxFit.contain),
-                        ),
-                        Positioned(
-                          left: 7,
-                          top: 7,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withAlpha(185),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '0${i + 1}/0${project.photos.length}',
-                              style: AppTheme.mono(size: 8.5, color: Colors.white),
+                    child: Container(
+                      width: 170,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0A0D12),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Image.asset(p.assetPath, fit: BoxFit.contain),
+                          ),
+                          Positioned(
+                            left: 7,
+                            top: 7,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withAlpha(185),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '0${i + 1}/0${project.photos.length}',
+                                style: AppTheme.mono(size: 8.5, color: Colors.white),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: (project.featured ? AppColors.amber : accent).withAlpha(105),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.architecture_rounded,
+                    size: 20,
+                    color: project.featured ? AppColors.amber : accent,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      project.galleryNotice ??
+                          'No fabrication photos yet — build log upcoming.',
+                      style: TextStyle(fontSize: 13, height: 1.45, color: muted),
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

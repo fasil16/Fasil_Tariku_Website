@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import '../data/portfolio_data.dart';
 import '../services/link_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/engineering_sandboxes.dart';
+import '../widgets/hardware_callout_photo.dart';
+import '../widgets/hardware_split_slider.dart';
 import '../widgets/proof_sheet.dart';
 import '../widgets/schematics/interactive_schematic.dart';
 
@@ -13,10 +16,12 @@ class ProjectSpecSheet extends StatelessWidget {
     super.key,
     required this.project,
     required this.isDark,
+    this.blueprintMode = false,
   });
 
   final Project project;
   final bool isDark;
+  final bool blueprintMode;
 
   @override
   Widget build(BuildContext context) {
@@ -86,12 +91,10 @@ class ProjectSpecSheet extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Padding(
+                        HardwareCalloutPhoto(
+                          assetPath: project.photos.first.assetPath,
+                          blueprintMode: blueprintMode,
                           padding: const EdgeInsets.all(8),
-                          child: Image.asset(
-                            project.photos.first.assetPath,
-                            fit: BoxFit.contain,
-                          ),
                         ),
                         Positioned(
                           right: 10,
@@ -129,6 +132,44 @@ class ProjectSpecSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
+            if (project.id == 'ovsi-oxygen-concentrator') ...[
+              Text(
+                'INTERACTIVE HARDWARE REVEAL',
+                style: AppTheme.mono(size: 10, color: accent, letterSpacing: 1.3),
+              ),
+              const SizedBox(height: 8),
+              HardwareSplitSlider(
+                beforeAsset:
+                    'assets/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg',
+                beforeLabel: 'Exterior',
+                afterAsset:
+                    'assets/images/projects/oxygen-concentrator-ovsi/internal-heat-exchanger-tank.jpg',
+                afterLabel: 'Heat Exchanger',
+                isDark: isDark,
+                caption: 'Drag to compare exterior panel vs. internal coil.',
+              ),
+              const SizedBox(height: 12),
+              const OvsiEnvelopeSandboxCard(),
+              const SizedBox(height: 16),
+            ],
+            if (project.id == 'delta-3d-printer') ...[
+              Text(
+                'DESIGN-TO-BUILD REVEAL',
+                style: AppTheme.mono(size: 10, color: accent, letterSpacing: 1.3),
+              ),
+              const SizedBox(height: 8),
+              HardwareSplitSlider(
+                beforeAsset:
+                    'assets/images/projects/delta-3d-printer/delta-kinematics-design-sketch.jpg',
+                beforeLabel: 'Hand Sketch',
+                afterAsset:
+                    'assets/images/projects/delta-3d-printer/delta-standalone-frame.jpg',
+                afterLabel: 'Built Frame',
+                isDark: isDark,
+                caption: 'Drag to compare kinematics sketch vs. built frame.',
+              ),
+              const SizedBox(height: 16),
+            ],
             Text(
               'HARDWARE GALLERY (${project.photos.length} PHOTOS)',
               style: AppTheme.mono(size: 10, color: accent, letterSpacing: 1.3),

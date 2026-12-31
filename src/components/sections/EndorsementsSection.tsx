@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { endorsements } from "@/data/certificates";
 import { contact } from "@/data/portfolio";
 import { gsap, setupScrollReveals } from "@/lib/gsap";
+import MagneticButton from "@/components/layout/MagneticButton";
 import { TelegramIcon } from "@/components/ui/BrandIcons";
 
 /**
@@ -91,21 +92,24 @@ export default function EndorsementsSection() {
                   <p className="mt-0.5 font-mono text-[10.5px] text-muted">{item.organization}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <a
+                  <MagneticButton
                     href={`mailto:${contact.emails[0]}?subject=${encodeURIComponent(`Signed Letter Request: ${item.name}`)}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-paper px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink transition-colors hover:border-teal hover:text-teal"
+                    showFill={false}
+                    strength={0.26}
+                    className="border border-hairline bg-paper px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink transition-colors hover:border-teal hover:text-teal"
                   >
                     <Mail className="h-3 w-3" /> Request Letter
-                  </a>
-                  <a
+                  </MagneticButton>
+                  <MagneticButton
                     href={contact.telegram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Request via Telegram ${contact.telegramHandle}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-paper text-ink transition-colors hover:border-teal hover:text-teal"
+                    external
+                    showFill={false}
+                    strength={0.26}
+                    ariaLabel={`Request via Telegram ${contact.telegramHandle}`}
+                    className="h-7 w-7 border border-hairline bg-paper text-ink transition-colors hover:border-teal hover:text-teal"
                   >
                     <TelegramIcon className="h-3 w-3" />
-                  </a>
+                  </MagneticButton>
                 </div>
               </footer>
             </blockquote>

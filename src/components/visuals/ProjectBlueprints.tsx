@@ -559,6 +559,204 @@ export default function ProjectBlueprint({ kind, className, tone = "dark", hideH
           </g>
         )}
 
+        {/* ── 07 · ELECTRIC KART — CUSTOM EV PLATFORM (ARCHITECTURE PHASE) ── */}
+        {kind === "evkart" && (
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {!hideHeader && (
+              <>
+                <text x="26" y="34" fill={muted} fontSize="7.4" fontFamily="monospace" letterSpacing="1.2">
+                  FIG.07 · CUSTOM EV KART ARCHITECTURE
+                </text>
+                <text x="374" y="34" fill={amber} fontSize="7.4" fontFamily="monospace" textAnchor="end" fontWeight="600">
+                  IN SIZING
+                </text>
+                <line x1="26" y1="44" x2="374" y2="44" stroke={frameLine} strokeWidth="0.7" />
+              </>
+            )}
+
+            {/* 4 Wheels */}
+            <rect x="66" y="74" width="38" height="20" rx="5" fill={panel} stroke={stroke} strokeWidth="1.4" />
+            <rect x="66" y="206" width="38" height="20" rx="5" fill={panel} stroke={stroke} strokeWidth="1.4" />
+            <rect x="284" y="70" width="46" height="24" rx="6" fill={panel} stroke={stroke} strokeWidth="1.5" />
+            <rect x="284" y="206" width="46" height="24" rx="6" fill={panel} stroke={stroke} strokeWidth="1.5" />
+
+            {/* Front steering tie-rod & rear solid axle */}
+            <line x1="85" y1="94" x2="85" y2="206" stroke={muted} strokeWidth="1.6" />
+            <line x1="307" y1="94" x2="307" y2="206" stroke={stroke} strokeWidth="2.4" />
+            <circle cx="85" cy="150" r="6" fill={panel} stroke={accent} strokeWidth="1.3" />
+            <line x1="85" y1="150" x2="128" y2="150" stroke={accent} strokeWidth="1.1" strokeDasharray="4 3" />
+
+            {/* Tubular structural chassis outline */}
+            <path
+              d="M72 114 L124 102 H276 L320 116 V184 L276 198 H124 L72 186 Z"
+              stroke={stroke}
+              strokeWidth="1.8"
+              fill={panel}
+              fillOpacity="0.4"
+            />
+            <path d="M124 102 V198 M242 102 V198" stroke={frameLine} strokeWidth="1" strokeDasharray="4 4" />
+
+            {/* Traction Battery Pack & BMS */}
+            <rect x="136" y="118" width="90" height="64" rx="6" fill={bg} stroke={accent} strokeWidth="1.5" />
+            <line x1="154" y1="128" x2="154" y2="172" stroke={accent} strokeWidth="0.9" opacity="0.6" />
+            <line x1="172" y1="128" x2="172" y2="172" stroke={accent} strokeWidth="0.9" opacity="0.6" />
+            <line x1="190" y1="128" x2="190" y2="172" stroke={accent} strokeWidth="0.9" opacity="0.6" />
+            <line x1="208" y1="128" x2="208" y2="172" stroke={accent} strokeWidth="0.9" opacity="0.6" />
+            <text x="181" y="148" fill={accent} fontSize="7.8" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              PACK + BMS
+            </text>
+            <text x="181" y="160" fill={muted} fontSize="6.1" fontFamily="monospace" textAnchor="middle">
+              THERMAL / OC
+            </text>
+
+            {/* VCU & E-Stop Safety Interlock */}
+            <rect x="160" y="72" width="44" height="22" rx="4" fill={panel} stroke={amber} strokeWidth="1.3" />
+            <text x="182" y="86" fill={amber} fontSize="6.6" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              VCU
+            </text>
+            <path d="M182 94 V118" stroke={amber} strokeWidth="1.2" className="bp-flow" />
+
+            {/* E-Stop badge */}
+            <circle cx="116" cy="150" r="8" fill={panel} stroke={amber} strokeWidth="1.4" />
+            <circle cx="116" cy="150" r="3.5" fill={amber} stroke="none" className="bp-pulse-1" />
+            <text x="116" y="170" fill={amber} fontSize="5.6" fontFamily="monospace" textAnchor="middle">
+              E-STOP
+            </text>
+
+            {/* Controller & Drive Motor */}
+            <rect x="248" y="114" width="38" height="30" rx="4" fill={panel} stroke={accent} strokeWidth="1.3" />
+            <text x="267" y="132" fill={accent} fontSize="6.2" fontFamily="monospace" textAnchor="middle" fontWeight="600">
+              CTRL
+            </text>
+            <circle cx="272" cy="172" r="14" fill={panel} stroke={stroke} strokeWidth="1.4" />
+            <g className="bp-spin" style={{ transformOrigin: "272px 172px" }}>
+              <path d="M272 162 V182 M262 172 H282" stroke={accent} strokeWidth="1.1" />
+            </g>
+            <text x="272" y="175" fill={stroke} fontSize="5.2" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              M
+            </text>
+            <path d="M226 129 H248" stroke={accent} strokeWidth="1.6" className="bp-flow" />
+            <path d="M267 144 V158" stroke={accent} strokeWidth="1.4" className="bp-flow" />
+            <path d="M286 172 H307" stroke={amber} strokeWidth="2.2" />
+
+            {/* Mechanical Brake Calliper */}
+            <rect x="299" y="118" width="16" height="12" rx="2" fill={panel} stroke={amber} strokeWidth="1.1" />
+            <text x="342" y="126" fill={muted} fontSize="5.6" fontFamily="monospace">
+              BRAKE
+            </text>
+
+            {/* Telemetry Readout Footer */}
+            <line x1="26" y1="244" x2="374" y2="244" stroke={frameLine} strokeWidth="0.7" />
+            <text x="200" y="264" fill={muted} fontSize="6.5" fontFamily="monospace" textAnchor="middle" letterSpacing="0.8">
+              DIAGNOSTICS: PACK V · CURRENT · TEMP · RPM · SPEED
+            </text>
+            <text x="200" y="276" fill={amber} fontSize="6.1" fontFamily="monospace" textAnchor="middle" letterSpacing="0.9">
+              PRE-BENCH VALIDATION · NO SPECS FABRICATED
+            </text>
+          </g>
+        )}
+
+        {/* ── 08 · NEXASENSE — ALL-IN-ONE IOT MONITORING SYSTEM (MVP) ── */}
+        {kind === "nexasense" && (
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {!hideHeader && (
+              <>
+                <text x="26" y="34" fill={muted} fontSize="7.4" fontFamily="monospace" letterSpacing="1.2">
+                  FIG.08 · NEXASENSE EDGE-TO-CLOUD
+                </text>
+                <text x="374" y="34" fill={accent} fontSize="7.4" fontFamily="monospace" textAnchor="end" fontWeight="600">
+                  MVP ARCH
+                </text>
+                <line x1="26" y1="44" x2="374" y2="44" stroke={frameLine} strokeWidth="0.7" />
+              </>
+            )}
+
+            {/* Left Column: Plug-and-Play Modules */}
+            <rect x="28" y="66" width="90" height="40" rx="6" fill={panel} stroke={accent} strokeWidth="1.25" />
+            <text x="73" y="84" fill={stroke} fontSize="6.8" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              NEXA-WATER
+            </text>
+            <text x="73" y="96" fill={muted} fontSize="5.6" fontFamily="monospace" textAnchor="middle">
+              AUTO-ID NODE
+            </text>
+
+            <rect x="28" y="122" width="90" height="40" rx="6" fill={panel} stroke={amber} strokeWidth="1.25" />
+            <text x="73" y="140" fill={stroke} fontSize="6.8" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              NEXA-POWER
+            </text>
+            <text x="73" y="152" fill={muted} fontSize="5.6" fontFamily="monospace" textAnchor="middle">
+              AUTO-ID NODE
+            </text>
+
+            <rect x="28" y="178" width="90" height="40" rx="6" fill={panel} stroke={muted} strokeWidth="1.15" strokeDasharray="4 3" />
+            <text x="73" y="196" fill={stroke} fontSize="6.4" fontFamily="monospace" textAnchor="middle" fontWeight="600">
+              FIRE / ENV
+            </text>
+            <text x="73" y="208" fill={muted} fontSize="5.5" fontFamily="monospace" textAnchor="middle">
+              EXPANDABLE
+            </text>
+
+            {/* Bus lines -> Edge Hub */}
+            <path d="M118 86 H142 V132 H152" stroke={accent} strokeWidth="1.3" className="bp-flow" />
+            <path d="M118 142 H152" stroke={amber} strokeWidth="1.3" className="bp-flow" />
+            <path d="M118 198 H142 V152 H152" stroke={muted} strokeWidth="1.2" className="bp-flow" />
+
+            {/* Center: NEXA Core ESP32-S3 */}
+            <rect x="152" y="94" width="96" height="96" rx="10" fill={panel} stroke={accent} strokeWidth="1.8" />
+            <rect x="164" y="106" width="72" height="72" rx="6" fill={bg} stroke={frameLine} strokeWidth="1" />
+            <circle cx="200" cy="122" r="3.5" fill={accent} className="bp-pulse-1" stroke="none" />
+            <text x="200" y="140" fill={accent} fontSize="8" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              NEXA CORE
+            </text>
+            <text x="200" y="153" fill={stroke} fontSize="6.6" fontFamily="monospace" textAnchor="middle">
+              ESP32-S3
+            </text>
+            <text x="200" y="166" fill={muted} fontSize="5.4" fontFamily="monospace" textAnchor="middle">
+              BUFFER · EDGE AI
+            </text>
+
+            {/* Hub -> Backend */}
+            <path d="M248 142 H276" stroke={accent} strokeWidth="1.5" className="bp-flow" />
+            <text x="262" y="132" fill={muted} fontSize="5.1" fontFamily="monospace" textAnchor="middle">
+              MQTT
+            </text>
+            <text x="262" y="154" fill={muted} fontSize="5.1" fontFamily="monospace" textAnchor="middle">
+              MODBUS
+            </text>
+
+            {/* Right Column: Backend & React UI */}
+            <rect x="276" y="76" width="96" height="54" rx="7" fill={panel} stroke={stroke} strokeWidth="1.3" />
+            <text x="324" y="98" fill={stroke} fontSize="7" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              FASTAPI
+            </text>
+            <text x="324" y="112" fill={accent} fontSize="6.2" fontFamily="monospace" textAnchor="middle">
+              TIMESCALEDB
+            </text>
+
+            <path d="M324 130 V152" stroke={accent} strokeWidth="1.3" className="bp-flow" />
+
+            <rect x="276" y="152" width="96" height="58" rx="7" fill={panel} stroke={accent} strokeWidth="1.3" />
+            <text x="324" y="175" fill={accent} fontSize="6.8" fontFamily="monospace" textAnchor="middle" fontWeight="700">
+              REACT UI
+            </text>
+            <text x="324" y="188" fill={muted} fontSize="5.6" fontFamily="monospace" textAnchor="middle">
+              DYNAMIC MODULES
+            </text>
+            <text x="324" y="199" fill={amber} fontSize="5.5" fontFamily="monospace" textAnchor="middle">
+              EN / አማርኛ
+            </text>
+
+            {/* Footer */}
+            <line x1="26" y1="244" x2="374" y2="244" stroke={frameLine} strokeWidth="0.7" />
+            <text x="200" y="264" fill={muted} fontSize="6.4" fontFamily="monospace" textAnchor="middle" letterSpacing="0.8">
+              OFFLINE BUFFER · CROSS-DOMAIN CORRELATION · GUARDRAILS
+            </text>
+            <text x="200" y="276" fill={accent} fontSize="6.1" fontFamily="monospace" textAnchor="middle" letterSpacing="0.9">
+              ACTIVE DEVELOPMENT · MVP ARCHITECTURE
+            </text>
+          </g>
+        )}
+
         {/* ── YOUTUBE CHANNEL ARCHIVE CARD ── */}
         {kind === "channel" && (
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">

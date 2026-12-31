@@ -7,6 +7,7 @@ import { CERTIFICATES_URL, communityBadges, media, type MediaItem } from "@/data
 import { evidenceById, type EvidenceItem } from "@/data/evidence";
 import { gsap, setupScrollReveals } from "@/lib/gsap";
 import ProjectBlueprint from "@/components/visuals/ProjectBlueprints";
+import MagneticButton from "@/components/layout/MagneticButton";
 import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 import CredentialsArchiveModal from "@/components/ui/CredentialsArchiveModal";
 
@@ -79,26 +80,28 @@ export default function MediaSection() {
           </div>
 
           {CERTIFICATES_URL ? (
-            <a
+            <MagneticButton
               href={CERTIFICATES_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 self-start rounded-full border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal lg:self-auto"
+              external
+              strength={0.28}
+              fillClassName="bg-teal"
+              className="self-start border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-white lg:self-auto"
             >
-              <FileBadge className="h-3.5 w-3.5 text-teal" />
+              <FileBadge className="h-3.5 w-3.5 text-teal transition-colors group-hover:text-white" />
               View Full Certificates Archive
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            </MagneticButton>
           ) : (
-            <button
-              type="button"
+            <MagneticButton
+              strength={0.28}
+              fillClassName="bg-teal"
               onClick={() => setArchiveOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-2 self-start rounded-full border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal lg:self-auto"
+              className="self-start border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-white lg:self-auto"
             >
-              <FileBadge className="h-3.5 w-3.5 text-teal" />
+              <FileBadge className="h-3.5 w-3.5 text-teal transition-colors group-hover:text-white" />
               View Full Certificates Archive (24)
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
+            </MagneticButton>
           )}
         </div>
 

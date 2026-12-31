@@ -35,7 +35,9 @@ export type BlueprintKey =
   | "cnc"
   | "delta"
   | "ppe"
-  | "turbine";
+  | "turbine"
+  | "evkart"
+  | "nexasense";
 
 export interface Spec {
   label: string;
@@ -91,6 +93,10 @@ export interface CurrentProject {
   focus: string[];
   tools: string[];
   nextMilestone: string;
+  /** Optional link to a full technical architecture page (/projects/[slug]). */
+  detailHref?: string;
+  /** Optional blueprint schematic preview for architecture-stage builds. */
+  blueprint?: BlueprintKey;
 }
 
 /**
@@ -105,6 +111,16 @@ export interface FutureMilestone {
   title: string;
   summary: string;
   domain: string;
+  /** Visual flagship emphasis inside Chapter 3 */
+  featured?: boolean;
+  /** Optional link to a full technical architecture page (/projects/[slug]). */
+  detailHref?: string;
+  /** Optional blueprint schematic preview */
+  blueprint?: BlueprintKey;
+  /** Optional sizing/status note */
+  specsNote?: string;
+  /** Optional domain tags */
+  tags?: string[];
 }
 
 export interface Experience {
@@ -582,9 +598,30 @@ export const projects: Project[] = [
  */
 export const currentProjects: CurrentProject[] = [
   {
-    id: "sit-lab-prototyping",
+    id: "nexasense-iot",
     stage: "building",
     code: "LAB-01",
+    title: "All-in-One IoT Monitoring System (NEXASENSE)",
+    status: "In Development",
+    progress: 40,
+    domain: "IoT Platform · Edge AI · Telemetry",
+    period: "In Development · MVP Architecture",
+    summary:
+      "An offline-resilient, modular, AI-powered physical monitoring ecosystem uniting water, power, fire safety, and environmental telemetry under one plug-and-play edge hub and dynamic command-center dashboard.",
+    focus: [
+      "Universal ESP32-S3 edge hub (NEXA Core / Core Lite) with local acquisition, outage buffering, and deterministic safety guardrails.",
+      "Standardized plug-and-play sensor modules (NEXA-WATER, NEXA-POWER, plus expandable modules) using locally replaceable components.",
+      "MQTT & Modbus telemetry into FastAPI + TimescaleDB with cross-domain anomaly correlation and bilingual React UI (English & Amharic).",
+    ],
+    tools: ["ESP32-S3", "Edge AI", "FastAPI", "TimescaleDB", "MQTT / Modbus", "React"],
+    nextMilestone: "Complete MVP hub buffering tests and dynamic module workspace rendering.",
+    detailHref: "/projects/nexasense-iot-monitoring-system",
+    blueprint: "nexasense",
+  },
+  {
+    id: "sit-lab-prototyping",
+    stage: "building",
+    code: "LAB-02",
     title: "Next-Gen Prototyping at SiT",
     status: "Prototyping",
     progress: 45,
@@ -603,7 +640,7 @@ export const currentProjects: CurrentProject[] = [
   {
     id: "electromechanical-embedded-rd",
     stage: "building",
-    code: "LAB-02",
+    code: "LAB-03",
     title: "Electromechanical & Embedded Systems R&D",
     status: "In Development",
     progress: 35,
@@ -627,6 +664,27 @@ export const currentProjects: CurrentProject[] = [
  * Move an entry into `currentProjects` (stage: "building") when work begins.
  */
 export const futurePathway: FutureMilestone[] = [
+  {
+    id: "electric-kart-ev-platform",
+    stage: "future",
+    code: "MEGA-01",
+    tag: "UPCOMING FLAGSHIP · ARCHITECTURE PHASE",
+    title: "Electric Kart — Custom EV Platform",
+    summary:
+      "My largest upcoming multidisciplinary mega project—a ground-up custom electric kart integrating structural chassis fabrication, high-current EV powertrain and BMS integration, safety-critical vehicle control electronics, and live embedded diagnostics.",
+    domain: "EV Powertrain · Embedded VCU · Mechanical Fabrication",
+    featured: true,
+    detailHref: "/projects/electric-kart-ev-platform",
+    blueprint: "evkart",
+    specsNote: "In Sizing / Pre-Bench Validation · No fabrication photos yet — build log upcoming",
+    tags: [
+      "Flagship Mega Project",
+      "EV Powertrain",
+      "Embedded Systems",
+      "Mechanical Fabrication",
+      "Telemetry",
+    ],
+  },
   {
     id: "horizon-medtech-scale",
     stage: "future",

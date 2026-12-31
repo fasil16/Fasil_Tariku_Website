@@ -16,7 +16,7 @@ const String certificatesUrl = '';
 
 enum TrajectoryStage { built, building, future }
 
-enum SchematicKind { oxygen, ppe, assistive, cnc, delta, turbine }
+enum SchematicKind { oxygen, ppe, assistive, cnc, delta, turbine, evkart, nexasense }
 
 class SpecItem {
   const SpecItem({required this.label, required this.value});
@@ -146,6 +146,7 @@ class CurrentProject {
     required this.tools,
     required this.nextMilestone,
     this.isLocalDraft = false,
+    this.detailSlug,
   });
 
   final String id;
@@ -160,6 +161,7 @@ class CurrentProject {
   final List<String> tools;
   final String nextMilestone;
   final bool isLocalDraft;
+  final String? detailSlug;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -206,6 +208,10 @@ class FutureMilestone {
     required this.summary,
     required this.vision,
     required this.domain,
+    this.featured = false,
+    this.detailSlug,
+    this.specsNote,
+    this.tags = const [],
   });
 
   final String id;
@@ -215,6 +221,10 @@ class FutureMilestone {
   final String summary;
   final String vision;
   final String domain;
+  final bool featured;
+  final String? detailSlug;
+  final String? specsNote;
+  final List<String> tags;
 }
 
 class ExperienceItem {
@@ -710,8 +720,29 @@ const List<Project> builtProjects = [
 /// Chapter 2 starter builds — editable here OR extended live in-app via local drafts.
 const List<CurrentProject> defaultCurrentProjects = [
   CurrentProject(
-    id: 'sit-lab-prototyping',
+    id: 'nexasense-iot',
     code: 'LAB-01',
+    title: 'All-in-One IoT Monitoring System (NEXASENSE)',
+    status: 'In Development',
+    progress: 0.40,
+    domain: 'Edge IoT · Multi-Domain Telemetry',
+    period: 'In Development · MVP Architecture',
+    summary:
+        'Offline-resilient, modular AI-powered monitoring ecosystem uniting water, '
+        'power, fire safety, and environmental telemetry via ESP32-S3 NEXA Core hub '
+        'and a dynamic bilingual English/Amharic React command center.',
+    focus: [
+      'ESP32-S3 NEXA Core / Core Lite edge hub with outage buffering & deterministic safety guardrails.',
+      'Plug-and-play auto-identifying sensor nodes (NEXA-WATER, NEXA-POWER, expandable slots).',
+      'MQTT & Modbus → FastAPI → TimescaleDB telemetry with cross-domain fault correlation.',
+    ],
+    tools: ['ESP32-S3', 'MQTT / Modbus', 'FastAPI', 'TimescaleDB', 'React'],
+    nextMilestone: 'Complete MVP bench integration of NEXA Core with water & power nodes.',
+    detailSlug: 'nexasense-iot-monitoring-system',
+  ),
+  CurrentProject(
+    id: 'sit-lab-prototyping',
+    code: 'LAB-02',
     title: 'Next-Gen Prototyping Workflows at SiT',
     status: 'Prototyping',
     progress: 0.45,
@@ -730,7 +761,7 @@ const List<CurrentProject> defaultCurrentProjects = [
   ),
   CurrentProject(
     id: 'electromechanical-rd',
-    code: 'LAB-02',
+    code: 'LAB-03',
     title: 'Electromechanical & Embedded Systems R&D',
     status: 'In Development',
     progress: 0.35,
@@ -751,6 +782,33 @@ const List<CurrentProject> defaultCurrentProjects = [
 
 /// Chapter 3 future horizon milestones — change into `defaultCurrentProjects` when active.
 const List<FutureMilestone> futurePathway = [
+  FutureMilestone(
+    id: 'mega-electric-kart',
+    code: 'MEGA-01',
+    tag: 'UPCOMING FLAGSHIP',
+    title: 'Electric Kart — Custom EV Platform',
+    summary:
+        'My largest upcoming multidisciplinary mega project—a ground-up custom electric '
+        'kart integrating structural chassis fabrication, EV powertrain & BMS integration, '
+        'safety-critical vehicle control electronics, and live embedded diagnostics.',
+    vision:
+        'Custom structural chassis, steering geometry, axle drivetrain & mechanical braking; '
+        'traction battery & BMS with thermal/overcurrent protection; embedded VCU with '
+        'throttle mapping, brake-priority cutoff, pre-charge sequencing & E-Stop interlocks; '
+        'and live voltage, current, temperature, RPM & speed telemetry. '
+        'All ratings remain In Sizing / Pre-Bench Validation.',
+    domain: 'EV Powertrain · Embedded VCU · Fabrication',
+    featured: true,
+    detailSlug: 'electric-kart-ev-platform',
+    specsNote: 'In Sizing / Pre-Bench Validation',
+    tags: [
+      'Flagship Mega Project',
+      'EV Powertrain',
+      'Embedded Systems',
+      'Mechanical Fabrication',
+      'Telemetry',
+    ],
+  ),
   FutureMilestone(
     id: 'horizon-medtech-scale',
     code: 'H-01',
@@ -1260,6 +1318,10 @@ class FlagshipPrototype {
     required this.features,
     required this.applications,
     this.experimentalNote,
+    this.statusBadge = 'FUNCTIONAL R&D PROTOTYPE · NOT A RETAIL PRODUCT',
+    this.featured = false,
+    this.schematic,
+    this.galleryNotice,
   });
 
   final String index;
@@ -1279,6 +1341,10 @@ class FlagshipPrototype {
   final List<String> features;
   final List<String> applications;
   final String? experimentalNote;
+  final String statusBadge;
+  final bool featured;
+  final SchematicKind? schematic;
+  final String? galleryNotice;
 }
 
 const List<FlagshipPrototype> flagshipPrototypes = [
@@ -1539,6 +1605,139 @@ const List<FlagshipPrototype> flagshipPrototypes = [
       'Autonomous indoor floor-cleaning robotics R&D',
       'Teaching testbed linking CAD/CAM concepts and differential drive',
       'Extensible structured surface-coverage automation platform',
+    ],
+  ),
+  FlagshipPrototype(
+    index: '04',
+    slug: 'nexasense-iot-monitoring-system',
+    title: 'All-in-One IoT Monitoring System (NEXASENSE)',
+    shortTitle: 'NEXASENSE IoT Platform',
+    accentLabel: 'EDGE IOT PLATFORM',
+    statusBadge: 'IN DEVELOPMENT · MVP ARCHITECTURE',
+    schematic: SchematicKind.nexasense,
+    intro:
+        'An offline-resilient, modular, AI-powered physical monitoring ecosystem uniting water, power, fire safety, and environmental telemetry under one plug-and-play edge hub and dynamic command-center dashboard.',
+    tags: [
+      'IoT Platform',
+      'ESP32-S3',
+      'Edge AI',
+      'FastAPI',
+      'TimescaleDB',
+      'MQTT / Modbus',
+      'React',
+    ],
+    photos: const [],
+    galleryNotice:
+        'Active MVP architecture in development — hardware assembly photos will be published as bench units come online.',
+    overview:
+        'Active MVP architecture and firmware development. NEXASENSE pairs a universal ESP32-S3 edge hub (NEXA Core / Core Lite) with auto-identifying plug-and-play sensor modules and a bilingual English/Amharic React command center. No deployment counts, uptime figures, or external live-demo links are claimed at this stage.',
+    problem:
+        'Facilities frequently rely on disconnected monitoring boxes or have no continuous telemetry at all, making cross-system root-cause diagnosis difficult during power interruptions and infrastructure faults.',
+    architectureFlow: [
+      'Plug-and-Play Sensor Modules (NEXA-WATER / NEXA-POWER)',
+      'NEXA Core / Core Lite (ESP32-S3)',
+      'MQTT & Modbus Telemetry Bus',
+      'FastAPI Backend & TimescaleDB',
+      'Cross-Domain Intelligence Layer',
+      'Dynamic Bilingual React Command Center',
+    ],
+    howItWorks: [
+      'Connect standardized modules (NEXA-WATER, NEXA-POWER, expandable slots) for automatic recognition.',
+      'Acquire locally on ESP32-S3 with outage buffering and deterministic safety guardrails.',
+      'Transport structured records over MQTT and Modbus into FastAPI and TimescaleDB.',
+      'Correlate cross-domain anomalies (e.g., linking power anomalies directly to water system faults).',
+      'Render dynamic workspaces per installed module in English and Amharic.',
+    ],
+    hardware: [
+      'NEXA Core / Core Lite Edge Hub (ESP32-S3)',
+      'NEXA-WATER Domain Sensor Module',
+      'NEXA-POWER Domain Sensor Module',
+      'Expandable Fire & Environmental Module Slots',
+    ],
+    software: [
+      'ESP32-S3 Edge Firmware & Outage Buffering',
+      'MQTT & Modbus Telemetry Protocols',
+      'FastAPI Backend API',
+      'TimescaleDB Time-Series Database',
+      'Cross-Domain Anomaly Detection & Guardrails',
+      'React Command Center (English & Amharic)',
+    ],
+    features: [
+      'Offline-resilient edge buffering & deterministic guardrails',
+      'Auto-identifying plug-and-play sensor ecosystem',
+      'Cross-domain anomaly correlation across power & water',
+      'Dynamic bilingual English / Amharic command center',
+    ],
+    applications: [
+      'University, laboratory & makerspace facility monitoring',
+      'Workshops, clinics & commercial buildings needing unified telemetry',
+      'Outage-resilient infrastructure monitoring pilots',
+    ],
+  ),
+  FlagshipPrototype(
+    index: '05',
+    slug: 'electric-kart-ev-platform',
+    title: 'Electric Kart — Custom EV Platform',
+    shortTitle: 'Electric Kart EV',
+    accentLabel: 'FLAGSHIP EV MEGA PROJECT',
+    statusBadge: 'UPCOMING FLAGSHIP · ARCHITECTURE PHASE',
+    featured: true,
+    schematic: SchematicKind.evkart,
+    intro:
+        'My largest upcoming multidisciplinary mega project—a ground-up custom electric kart integrating structural chassis fabrication, high-current EV powertrain and BMS integration, safety-critical vehicle control electronics, and live embedded diagnostics.',
+    tags: [
+      'Flagship Mega Project',
+      'EV Powertrain',
+      'Embedded Systems',
+      'Mechanical Fabrication',
+      'Telemetry',
+    ],
+    photos: const [],
+    galleryNotice:
+        'No fabrication photos yet — build log upcoming. All chassis, powertrain, and BMS specifications remain In Sizing / Pre-Bench Validation.',
+    overview:
+        'Architecture phase flagship mega project integrating chassis fabrication, high-current EV powertrain, BMS protection, safety-critical embedded VCU control, and live diagnostics. All motor, battery, range, and speed specs remain In Sizing / Pre-Bench Validation — zero invented ratings.',
+    problem:
+        'Hands-on electric-mobility engineering requires direct exposure to high-current safety interlocks, BMS thermal/overcurrent protection, pre-charge sequencing, brake-priority cutoffs, and workshop-fabricable chassis design.',
+    architectureFlow: [
+      'Traction Battery Pack & BMS (In Sizing)',
+      'Pre-Charge & E-Stop Interlocks',
+      'Embedded Vehicle Control Unit (VCU)',
+      'Programmable Motor Controller & Drive Motor (In Sizing)',
+      'Axle Drivetrain, Chassis & Mechanical Brakes',
+      'Live Telemetry & Diagnostics',
+    ],
+    howItWorks: [
+      'Verify hardware E-Stop interlocks and run pre-charge sequencing before energizing the bus.',
+      'Process throttle mapping in the embedded VCU with brake-priority cutoff.',
+      'Deliver traction torque while BMS monitors thermal and overcurrent limits.',
+      'Transmit power via serviceable axle drivetrain, steering geometry & mechanical braking.',
+      'Stream pack voltage, current draw, temperatures, RPM & speed during staged bench tests.',
+    ],
+    hardware: [
+      'Custom Structural Chassis, Steering & Axle Drivetrain (In Sizing)',
+      'Mechanical Braking System (In Sizing)',
+      'Electric Drive Motor & Programmable Controller (In Sizing)',
+      'Traction Battery Pack & BMS with Thermal/Overcurrent Protection (In Sizing)',
+      'Embedded Vehicle Control Unit (VCU) & E-Stop Interlocks',
+      'Diagnostic Telemetry Unit (V, I, Temp, RPM, Speed)',
+    ],
+    software: [
+      'Embedded VCU Safety State Machine & Interlock Logic',
+      'Throttle Mapping & Brake-Priority Cutoff Firmware',
+      'Motor Controller Bench-Validation Configuration',
+      'Diagnostic Telemetry Capture (V, I, Temp, RPM, Speed)',
+    ],
+    features: [
+      'Workshop-fabricable chassis & serviceable mechanical braking',
+      'BMS thermal and overcurrent protection (In Sizing / Pre-Bench Validation)',
+      'Safety-critical VCU with pre-charge, fault handling & E-Stop interlocks',
+      'Live telemetry diagnostics for staged subsystem bench validation',
+    ],
+    applications: [
+      'EV powertrain, BMS & safety-critical embedded systems R&D',
+      'Local multidisciplinary electric mobility engineering platform',
+      'Foundation testbed for lightweight electric utility vehicles',
     ],
   ),
 ];

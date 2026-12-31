@@ -14,10 +14,12 @@ import { certToPhoto, getCertsByIds } from "@/data/certificates";
 import { cn, useScrollTo } from "@/lib/client-utils";
 import { gsap, setupScrollReveals } from "@/lib/gsap";
 import CursorSpotlight from "@/components/layout/CursorSpotlight";
+import MagneticButton from "@/components/layout/MagneticButton";
 import { LinkedInIcon, TelegramIcon, YouTubeIcon } from "@/components/ui/BrandIcons";
 import DownloadCvButton from "@/components/ui/DownloadCvButton";
 import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
 import CredentialsArchiveModal from "@/components/ui/CredentialsArchiveModal";
+import { useStudio } from "@/components/providers/StudioProvider";
 
 const SUBSECTIONS = [
   { id: "experience", label: "Experience" },
@@ -76,6 +78,7 @@ export default function JourneySection() {
   const [active, setActive] = useState<string>("experience");
   const [evidence, setEvidence] = useState<EvidenceItem | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const { indexMode } = useStudio();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const scrollTo = useScrollTo();
 
@@ -159,53 +162,59 @@ export default function JourneySection() {
               {/* Quick links including Telegram @FA16AD + seamless two-tier Download CV */}
               <div className="mt-10 flex flex-col gap-5 border-t border-line-dark pt-7">
                 <div className="flex flex-wrap items-center gap-3">
-                  <a
+                  <MagneticButton
                     href={contact.telegram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Telegram ${contact.telegramHandle}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-line-dark bg-elevated px-3.5 font-mono text-[11px] text-snow/90 transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
+                    external
+                    showFill={false}
+                    strength={0.28}
+                    ariaLabel={`Telegram ${contact.telegramHandle}`}
+                    className="h-10 border border-line-dark bg-elevated px-3.5 font-mono text-[11px] text-snow/90 transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
                   >
                     <TelegramIcon className="h-4 w-4" />
                     <span>{contact.telegramHandle}</span>
-                  </a>
-                  <a
+                  </MagneticButton>
+                  <MagneticButton
                     href={contact.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn profile"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-dark bg-elevated text-mist transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
+                    external
+                    showFill={false}
+                    strength={0.28}
+                    ariaLabel="LinkedIn profile"
+                    className="h-10 w-10 border border-line-dark bg-elevated text-mist transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
                   >
                     <LinkedInIcon className="h-4 w-4" />
-                  </a>
-                  <a
+                  </MagneticButton>
+                  <MagneticButton
                     href={contact.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="YouTube channel"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-dark bg-elevated text-mist transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
+                    external
+                    showFill={false}
+                    strength={0.28}
+                    ariaLabel="YouTube channel"
+                    className="h-10 w-10 border border-line-dark bg-elevated text-mist transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
                   >
                     <YouTubeIcon className="h-4 w-4" />
-                  </a>
-                  <a
+                  </MagneticButton>
+                  <MagneticButton
                     href={`mailto:${contact.emails[0]}`}
-                    aria-label="Send email"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-dark bg-elevated text-mist transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
+                    showFill={false}
+                    strength={0.28}
+                    ariaLabel="Send email"
+                    className="h-10 w-10 border border-line-dark bg-elevated text-mist transition-colors hover:border-teal-bright/50 hover:text-teal-bright"
                   >
                     <Mail className="h-4 w-4" />
-                  </a>
+                  </MagneticButton>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <DownloadCvButton />
-                  <button
-                    type="button"
+                  <MagneticButton
+                    strength={0.3}
+                    fillClassName="bg-teal"
                     onClick={() => setArchiveOpen(true)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-dark bg-elevated px-4 py-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-snow/90 transition-colors hover:border-teal-bright/60 hover:text-teal-bright"
+                    className="border border-line-dark bg-elevated px-4 py-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-snow/90 transition-colors hover:border-teal-bright/60 hover:text-white"
                   >
-                    <FileCheck2 className="h-3.5 w-3.5 text-teal-bright" />
+                    <FileCheck2 className="h-3.5 w-3.5 text-teal-bright transition-colors group-hover:text-white" />
                     Proof Archive (24)
-                  </button>
+                  </MagneticButton>
                 </div>
               </div>
             </div>
@@ -220,6 +229,31 @@ export default function JourneySection() {
                 01 · Experience
               </p>
 
+              {indexMode === "swiss" ? (
+                <div className="divide-y divide-line-dark border-t border-line-dark">
+                  {experience.map((item) => (
+                    <button
+                      key={item.role}
+                      type="button"
+                      onClick={() => setEvidence(buildExperienceEvidence(item))}
+                      className="group grid w-full cursor-pointer grid-cols-1 gap-2 py-4 text-left transition-colors hover:bg-elevated/60 sm:grid-cols-12 sm:items-center sm:px-2"
+                    >
+                      <span className="font-mono text-[10.5px] text-mist sm:col-span-3">
+                        {item.period}
+                      </span>
+                      <span className="text-sm font-semibold text-snow transition-colors group-hover:text-teal-bright sm:col-span-5">
+                        {item.role}
+                      </span>
+                      <span className="font-mono text-[10.5px] text-mist sm:col-span-3">
+                        {item.location || "Bahir Dar, ET"}
+                      </span>
+                      <span className="flex justify-end text-teal-bright sm:col-span-1">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
               <div className="group/list space-y-4">
                 {experience.map((item, i) => (
                   <button
@@ -274,6 +308,7 @@ export default function JourneySection() {
                   </button>
                 ))}
               </div>
+              )}
             </div>
 
             {/* Subsection B: Fellowships, Awards & Global Collaborations */}

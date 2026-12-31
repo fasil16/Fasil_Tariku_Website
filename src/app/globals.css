@@ -127,3 +127,9 @@ html[data-motion="reduced"] *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* CAD Blueprint / X-Ray mode wireframe cue (`Shift+B`) */
+html[data-blueprint="1"] section {
+  outline: 1px dashed rgba(13, 148, 136, 0.22);
+  outline-offset: -1px;
+}

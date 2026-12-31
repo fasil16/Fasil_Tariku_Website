@@ -1,11 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowUpRight, Check, Copy, IdCard } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { androidApp, contact, profile } from "@/data/portfolio";
 import { copyText } from "@/lib/client-utils";
 import { gsap, prefersReducedMotion, setupScrollReveals } from "@/lib/gsap";
+import { playConfirm } from "@/lib/soundEngine";
+import { useStudio } from "@/components/providers/StudioProvider";
 import CursorSpotlight from "@/components/layout/CursorSpotlight";
 import LiveClock from "@/components/layout/LiveClock";
 import MagneticButton from "@/components/layout/MagneticButton";
@@ -20,11 +22,12 @@ interface ContactPillProps {
 
 function ContactPill({ label, value, onCopy, copied }: ContactPillProps) {
   return (
-    <button
-      type="button"
+    <MagneticButton
+      showFill={false}
+      strength={0.16}
       onClick={() => onCopy(value)}
-      className="group inline-flex cursor-pointer items-center gap-3 rounded-full border border-line-dark bg-elevated/70 px-5 py-3.5 text-left transition-colors duration-300 hover:border-teal-bright/60 hover:bg-elevated"
-      aria-label={`Copy ${label}: ${value}`}
+      className="border border-line-dark bg-elevated/70 px-5 py-3.5 text-left transition-colors duration-300 hover:border-teal-bright/60 hover:bg-elevated"
+      ariaLabel={`Copy ${label}: ${value}`}
     >
       <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-mist">{label}</span>
       <span className="font-mono text-xs text-snow sm:text-[13px]">{value}</span>
@@ -35,16 +38,18 @@ function ContactPill({ label, value, onCopy, copied }: ContactPillProps) {
           <Copy className="h-3.5 w-3.5" />
         )}
       </span>
-    </button>
+    </MagneticButton>
   );
 }
 
 /**
  * Bold concave curved-edge dark footer & contact hub (Snellenberg signature finale)
- * featuring a GSAP ScrollTrigger scrubbed SVG curve morph into `#0E1116`.
+ * featuring a GSAP ScrollTrigger scrubbed SVG curve morph, Sonner copy toasts, and
+ * a direct trigger for the 3D Digital ID Card / QR modal.
  */
 export default function Footer() {
   const [copiedValue, setCopiedValue] = useState<string | null>(null);
+  const { setIdCardOpen } = useStudio();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const curvePathRef = useRef<SVGPathElement | null>(null);
 
@@ -80,6 +85,8 @@ export default function Footer() {
   const handleCopy = async (value: string) => {
     const ok = await copyText(value);
     if (!ok) return;
+    playConfirm();
+    toast.success("Copied to clipboard", { description: value });
     setCopiedValue(value);
     window.setTimeout(() => {
       setCopiedValue((prev) => (prev === value ? null : prev));
@@ -88,7 +95,6 @@ export default function Footer() {
 
   return (
     <div id="contact" ref={rootRef} className="relative bg-paper">
-      {/* Smooth concave curved transition scrubbed by GSAP ScrollTrigger */}
       <div className="relative -mb-px overflow-hidden leading-none" aria-hidden>
         <svg
           viewBox="0 0 1440 120"
@@ -115,7 +121,6 @@ export default function Footer() {
             </h2>
           </div>
 
-          {/* Horizontal divider + signature circular GSAP Magnetic Button */}
           <div className="relative my-16 flex items-center sm:my-20">
             <div className="h-px w-full bg-line-dark" />
             <div className="absolute right-4 sm:right-12 lg:right-20">
@@ -132,7 +137,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Direct open/copy contact pills */}
           <div className="flex flex-wrap gap-3 pt-12 sm:pt-4">
             <div className="inline-flex items-center overflow-hidden rounded-full border border-teal-bright/40 bg-teal-bright/[0.06] transition-colors hover:border-teal-bright">
               <a
@@ -187,6 +191,14 @@ export default function Footer() {
             </p>
 
             <div className="flex flex-wrap items-center gap-6 text-sm text-snow/90">
+              <MagneticButton
+                showFill={false}
+                strength={0.24}
+                onClick={() => setIdCardOpen(true)}
+                className="text-teal-bright transition-colors hover:text-snow"
+              >
+                <IdCard className="h-4 w-4" /> ID Card / QR
+              </MagneticButton>
               <a
                 href={androidApp.apkDownloadUrl}
                 target="_blank"
@@ -239,25 +251,6 @@ export default function Footer() {
           </div>
         </div>
       </CursorSpotlight>
-
-      <AnimatePresence>
-        {copiedValue && (
-          <motion.div
-            key="copy-toast"
-            role="status"
-            aria-live="polite"
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-6 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-full border border-teal-bright/40 bg-elevated px-5 py-2.5 font-mono text-xs text-snow shadow-2xl"
-          >
-            <Check className="h-3.5 w-3.5 text-teal-bright" />
-            <span>Copied!</span>
-            <span className="text-mist">{copiedValue}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

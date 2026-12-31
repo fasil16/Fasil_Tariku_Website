@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowDown, Mail } from "lucide-react";
+import { useGSAP } from "@gsap/react";
+import { ArrowDown, IdCard, Mail } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -12,21 +13,19 @@ import {
   MOTION_EVENT,
   prefersReducedMotion,
   ScrollTrigger,
+  SplitText,
 } from "@/lib/gsap";
+import { useStudio } from "@/components/providers/StudioProvider";
 import MagneticButton from "@/components/layout/MagneticButton";
 import { LinkedInIcon, TelegramIcon, YouTubeIcon } from "@/components/ui/BrandIcons";
 import { PortraitFallback } from "@/components/visuals/ProjectBlueprints";
 
-// Lazy-loaded client-only interactive 3D/2D architectural canvas.
 const PrecisionThreeCanvas = dynamic(
   () => import("@/components/visuals/PrecisionThreeCanvas"),
   { ssr: false },
 );
 
-/**
- * Velocity-reactive kinetic marquee driven by `gsap.ticker` + `ScrollTrigger`.
- * Moves smoothly at rest and speeds up / reverses direction on scroll.
- */
+/** Velocity-reactive kinetic marquee driven by `gsap.ticker` + `ScrollTrigger`. */
 function VelocityMarquee({ text }: { text: string }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
 
@@ -59,11 +58,8 @@ function VelocityMarquee({ text }: { text: string }) {
         start: 0,
         end: "max",
         onUpdate: (self) => {
-          if (self.direction === 1 || self.direction === -1) {
-            direction = self.direction;
-          }
-          const v = Math.abs(self.getVelocity());
-          velocityBoost = Math.min(v / 320, 6.2);
+          if (self.direction === 1 || self.direction === -1) direction = self.direction;
+          velocityBoost = Math.min(Math.abs(self.getVelocity()) / 320, 6.2);
         },
       });
       gsap.ticker.add(tick);
@@ -101,8 +97,6 @@ function VelocityMarquee({ text }: { text: string }) {
   );
 }
 
-const HEADLINE_LINES = ["Engineering life-saving", "hardware from local", "resources."];
-
 export default function Hero({
   hasPortrait,
 }: {
@@ -110,7 +104,9 @@ export default function Hero({
   latestSignalTitle?: string | null;
 }) {
   const scrollTo = useScrollTo();
+  const { setIdCardOpen } = useStudio();
   const heroRef = useRef<HTMLElement | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const portraitWrapRef = useRef<HTMLDivElement | null>(null);
   const portraitImgRef = useRef<HTMLDivElement | null>(null);
   const ctaPopRef = useRef<HTMLDivElement | null>(null);
@@ -119,24 +115,21 @@ export default function Hero({
   const portraitSrc = hasPortrait ? profile.portrait : profile.profileImageUrl || "";
   const showPhoto = Boolean(portraitSrc) && !imgFailed;
 
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
+  useGSAP(
+    () => {
+      const hero = heroRef.current;
+      const headline = headlineRef.current;
+      if (!hero || !headline) return;
 
-    let played = false;
-    let ctx: gsap.Context | null = null;
+      let played = false;
+      let splitInstance: SplitText | null = null;
 
-    const runEntrance = () => {
-      if (played) return;
-      played = true;
-
-      ctx?.revert();
-      ctx = gsap.context(() => {
+      const runEntrance = () => {
+        if (played) return;
+        played = true;
         if (prefersReducedMotion()) return;
 
-        const lines = gsap.utils.toArray<HTMLElement>("[data-hero-line]", hero);
         const items = gsap.utils.toArray<HTMLElement>("[data-hero-enter]", hero);
-
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
         tl.fromTo(
@@ -146,19 +139,35 @@ export default function Hero({
           0,
         );
 
-        tl.fromTo(
-          lines,
-          { yPercent: 108, opacity: 0.2 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            duration: 0.85,
-            stagger: 0.09,
-            ease: "power4.out",
-            clearProps: "transform,opacity",
-          },
-          0.08,
-        );
+        // GSAP SplitText masked line reveal with automatic fallback
+        try {
+          splitInstance = SplitText.create(headline, {
+            type: "lines",
+            mask: "lines",
+            autoSplit: true,
+            onSplit: (self) => {
+              return gsap.fromTo(
+                self.lines,
+                { yPercent: 108, opacity: 0.2 },
+                {
+                  yPercent: 0,
+                  opacity: 1,
+                  duration: 0.85,
+                  stagger: 0.085,
+                  ease: "power4.out",
+                  clearProps: "transform,opacity",
+                },
+              );
+            },
+          });
+        } catch {
+          tl.fromTo(
+            headline,
+            { y: 32, opacity: 0.2 },
+            { y: 0, opacity: 1, duration: 0.85, ease: "power4.out", clearProps: "transform,opacity" },
+            0.08,
+          );
+        }
 
         if (items.length > 1) {
           tl.fromTo(
@@ -211,24 +220,24 @@ export default function Hero({
             },
           });
         }
-      }, hero);
-    };
+      };
 
-    // Sync with preloader curtain exit if active; otherwise start immediately
-    const onExit = () => runEntrance();
-    window.addEventListener(CURTAIN_EXIT_EVENT, onExit, { once: true });
+      const onExit = () => runEntrance();
+      window.addEventListener(CURTAIN_EXIT_EVENT, onExit, { once: true });
 
-    const preloaderPresent =
-      document.documentElement.dataset.greeted !== "1" && !prefersReducedMotion();
+      const preloaderPresent =
+        document.documentElement.dataset.greeted !== "1" && !prefersReducedMotion();
 
-    const fallbackTimer = window.setTimeout(runEntrance, preloaderPresent ? 1800 : 40);
+      const fallbackTimer = window.setTimeout(runEntrance, preloaderPresent ? 1800 : 40);
 
-    return () => {
-      window.clearTimeout(fallbackTimer);
-      window.removeEventListener(CURTAIN_EXIT_EVENT, onExit);
-      ctx?.revert();
-    };
-  }, []);
+      return () => {
+        window.clearTimeout(fallbackTimer);
+        window.removeEventListener(CURTAIN_EXIT_EVENT, onExit);
+        splitInstance?.revert();
+      };
+    },
+    { scope: heroRef },
+  );
 
   return (
     <section
@@ -236,7 +245,6 @@ export default function Hero({
       ref={heroRef}
       className="relative flex min-h-svh flex-col justify-between bg-paper pt-20 text-ink sm:pt-24"
     >
-      {/* Subtle static grid base behind canvas */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.25]"
@@ -249,11 +257,10 @@ export default function Hero({
         }}
       />
 
-      {/* Interactive 3D CAD wireframe & rotating precision gimbal (with 2D Canvas fallback) */}
       <PrecisionThreeCanvas />
 
       <div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-10 px-5 pb-8 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-12 lg:pb-10">
-        {/* Left / Main Editorial Headline — lean, high-impact */}
+        {/* Left / Main Editorial Headline */}
         <div className="lg:col-span-7 lg:pr-8 xl:col-span-8 xl:pr-12">
           <div data-hero-enter className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-card/90 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/85 backdrop-blur-[2px] sm:text-[11px]">
@@ -263,16 +270,10 @@ export default function Hero({
           </div>
 
           <h1
+            ref={headlineRef}
             className="display-tight mt-5 text-[clamp(2.5rem,5.2vw,5.15rem)] font-semibold text-ink"
-            aria-label={profile.headline}
           >
-            {HEADLINE_LINES.map((line) => (
-              <span key={line} className="block overflow-hidden pb-[0.06em]">
-                <span data-hero-line className="block will-change-transform">
-                  {line}
-                </span>
-              </span>
-            ))}
+            {profile.headline}
           </h1>
 
           <p
@@ -296,41 +297,57 @@ export default function Hero({
             <span aria-hidden className="hidden h-4 w-px bg-hairline sm:inline-block" />
 
             <div className="flex items-center gap-2">
-              <a
+              <MagneticButton
                 href={contact.telegram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Telegram ${contact.telegramHandle}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline bg-card px-3 font-mono text-[10px] text-ink transition-colors hover:border-teal hover:text-teal"
+                external
+                showFill={false}
+                strength={0.28}
+                ariaLabel={`Telegram ${contact.telegramHandle}`}
+                className="h-8 border border-hairline bg-card px-3 font-mono text-[10px] text-ink transition-colors hover:border-teal hover:text-teal"
               >
                 <TelegramIcon className="h-3.5 w-3.5" />
                 <span>{contact.telegramHandle}</span>
-              </a>
-              <a
+              </MagneticButton>
+              <MagneticButton
                 href={contact.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-card text-ink/80 transition-colors hover:border-teal hover:text-teal"
+                external
+                showFill={false}
+                strength={0.28}
+                ariaLabel="LinkedIn"
+                className="h-8 w-8 border border-hairline bg-card text-ink/80 transition-colors hover:border-teal hover:text-teal"
               >
                 <LinkedInIcon className="h-3.5 w-3.5" />
-              </a>
-              <a
+              </MagneticButton>
+              <MagneticButton
                 href={contact.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-card text-ink/80 transition-colors hover:border-teal hover:text-teal"
+                external
+                showFill={false}
+                strength={0.28}
+                ariaLabel="YouTube"
+                className="h-8 w-8 border border-hairline bg-card text-ink/80 transition-colors hover:border-teal hover:text-teal"
               >
                 <YouTubeIcon className="h-3.5 w-3.5" />
-              </a>
-              <a
+              </MagneticButton>
+              <MagneticButton
                 href={`mailto:${contact.emails[0]}`}
-                aria-label="Email"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-card text-ink/80 transition-colors hover:border-teal hover:text-teal"
+                showFill={false}
+                strength={0.28}
+                ariaLabel="Email"
+                className="h-8 w-8 border border-hairline bg-card text-ink/80 transition-colors hover:border-teal hover:text-teal"
               >
                 <Mail className="h-3.5 w-3.5" />
-              </a>
+              </MagneticButton>
+              <MagneticButton
+                showFill={false}
+                strength={0.28}
+                onClick={() => setIdCardOpen(true)}
+                title="Open 3D Digital ID Card / QR"
+                ariaLabel="Open 3D Digital ID Card"
+                className="h-8 border border-hairline bg-card px-2.5 font-mono text-[10px] text-ink/80 transition-colors hover:border-teal hover:text-teal"
+              >
+                <IdCard className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">QR ID</span>
+              </MagneticButton>
             </div>
 
             <button

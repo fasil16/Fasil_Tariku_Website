@@ -17,6 +17,12 @@ import {
 import { profile } from "@/data/portfolio";
 import { cn } from "@/lib/cn";
 import ProjectGallery from "@/components/ui/ProjectGallery";
+import MagneticButton from "@/components/layout/MagneticButton";
+import HardwareCalloutImage from "@/components/ui/HardwareCalloutImage";
+import ProjectBlueprint from "@/components/visuals/ProjectBlueprints";
+import ProjectFloatingPill from "@/components/ui/ProjectFloatingPill";
+import CleanSliceSandbox from "@/components/sandboxes/CleanSliceSandbox";
+import ColourMixingSandbox from "@/components/sandboxes/ColourMixingSandbox";
 
 const SECTION_NAV = [
   { id: "overview", num: "01", label: "Project Overview" },
@@ -49,7 +55,6 @@ export async function generateMetadata({
     openGraph: {
       title: `${project.title} · ${profile.shortName}`,
       description: project.intro,
-      images: [{ url: project.heroImage.src }],
     },
   };
 }
@@ -117,7 +122,11 @@ export default async function EngineeringProjectPage({
               className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal"
             >
               <Camera className="h-3.5 w-3.5 text-teal" />
-              <span>Gallery ({project.gallery.length})</span>
+              <span>
+                {project.gallery.length > 0
+                  ? `Gallery (${project.gallery.length})`
+                  : "Build Log · Upcoming"}
+              </span>
             </a>
           </div>
         </div>
@@ -131,7 +140,7 @@ export default async function EngineeringProjectPage({
             <div className="lg:col-span-6">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-teal">
-                  Prototype {project.index} / 03
+                  Project {project.index} / 0{engineeringProjects.length}
                 </span>
                 <span
                   className={cn(
@@ -139,7 +148,7 @@ export default async function EngineeringProjectPage({
                     project.accent.badgeClass,
                   )}
                 >
-                  {project.accent.label}
+                  {project.statusBadge ?? project.accent.label}
                 </span>
               </div>
 
@@ -180,36 +189,53 @@ export default async function EngineeringProjectPage({
               </ul>
 
               <div className="mt-7 flex flex-wrap gap-3">
-                <a
+                <MagneticButton
                   href="#architecture"
-                  className="inline-flex items-center gap-2 rounded-full bg-obsidian px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-snow transition-colors hover:bg-teal"
+                  strength={0.28}
+                  fillClassName="bg-teal"
+                  className="bg-obsidian px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-snow transition-colors"
                 >
                   System Architecture
-                </a>
-                <a
+                </MagneticButton>
+                <MagneticButton
                   href="#gallery"
-                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal"
+                  strength={0.28}
+                  showFill={false}
+                  className="border border-hairline bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal"
                 >
                   <Camera className="h-3.5 w-3.5 text-teal" />
-                  View All {project.gallery.length} Photos
-                </a>
+                  {project.gallery.length > 0
+                    ? `View All ${project.gallery.length} Photos`
+                    : "Architecture & Build Log"}
+                </MagneticButton>
               </div>
             </div>
 
-            {/* Hero Hardware Photograph (uncropped natural aspect frame) */}
+            {/* Hero Hardware Photograph or CAD Architecture Blueprint */}
             <div className="lg:col-span-6">
               <figure className="overflow-hidden rounded-2xl border border-hairline bg-obsidian shadow-[0_24px_60px_-24px_rgba(17,19,23,0.3)]">
-                <div className="flex aspect-[4/3] w-full items-center justify-center p-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={project.heroImage.src}
-                    alt={project.heroImage.alt}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-                <figcaption className="border-t border-line-dark bg-elevated px-4 py-3 font-mono text-[10.5px] leading-relaxed text-mist">
-                  {project.heroImage.caption}
-                </figcaption>
+                {project.heroImage ? (
+                  <>
+                    <div className="flex aspect-[4/3] w-full items-center justify-center p-3">
+                      <HardwareCalloutImage
+                        src={project.heroImage.src}
+                        alt={project.heroImage.alt}
+                        loading="eager"
+                      />
+                    </div>
+                    <figcaption className="border-t border-line-dark bg-elevated px-4 py-3 font-mono text-[10.5px] leading-relaxed text-mist">
+                      {project.heroImage.caption}
+                    </figcaption>
+                  </>
+                ) : (
+                  <>
+                    <ProjectBlueprint kind={project.blueprint ?? "evkart"} tone="dark" />
+                    <figcaption className="border-t border-line-dark bg-elevated px-4 py-3 font-mono text-[10.5px] leading-relaxed text-mist">
+                      {project.galleryNotice ??
+                        "System architecture schematic — fabrication photos will be added once bench milestones complete."}
+                    </figcaption>
+                  </>
+                )}
               </figure>
             </div>
           </div>
@@ -374,6 +400,18 @@ export default async function EngineeringProjectPage({
                   </li>
                 ))}
               </ol>
+
+              {/* Interactive Conceptual Engineering Sandboxes */}
+              {project.slug === "cleanslice-autonomous-cleaning-robot" && (
+                <div className="mt-8">
+                  <CleanSliceSandbox />
+                </div>
+              )}
+              {project.slug === "ai-colour-mixing-machine" && (
+                <div className="mt-8">
+                  <ColourMixingSandbox />
+                </div>
+              )}
             </section>
 
             {/* 5. Hardware Components */}
@@ -523,11 +561,38 @@ export default async function EngineeringProjectPage({
             {/* 9. Project Gallery */}
             <section aria-labelledby="gallery">
               <SectionHeader id="gallery" num="09" title="Project Gallery" />
-              <p className="mt-4 mb-6 text-sm leading-relaxed text-muted">
-                All {project.gallery.length} authentic hardware photographs for this prototype.
-                Click or tap any image to inspect full-frame inside the Lightbox viewer.
-              </p>
-              <ProjectGallery photos={project.gallery} projectTitle={project.title} />
+              {project.gallery.length > 0 ? (
+                <>
+                  <p className="mt-4 mb-6 text-sm leading-relaxed text-muted">
+                    All {project.gallery.length} authentic hardware photographs for this prototype.
+                    Click or tap any image to inspect full-frame inside the Lightbox viewer.
+                  </p>
+                  <ProjectGallery photos={project.gallery} projectTitle={project.title} />
+                </>
+              ) : (
+                <div className="mt-6 overflow-hidden rounded-2xl border border-dashed border-ink/25 bg-card">
+                  <div className="grid grid-cols-1 items-center md:grid-cols-12">
+                    <div className="bg-obsidian md:col-span-6">
+                      <ProjectBlueprint kind={project.blueprint ?? "evkart"} tone="dark" />
+                    </div>
+                    <div className="space-y-3 p-6 sm:p-8 md:col-span-6">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/45 bg-amber/12 px-3 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-ink">
+                        <FlaskConical className="h-3 w-3 text-amber" />
+                        {project.statusBadge ?? "Build Log Upcoming"}
+                      </span>
+                      <h3 className="text-lg font-semibold tracking-tight text-ink">
+                        {project.tier === "upcoming-flagship"
+                          ? "In Sizing / Pre-Bench Validation"
+                          : "Active Architecture & MVP Development"}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-muted">
+                        {project.galleryNotice ??
+                          "No fabrication photos yet — build log upcoming."}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* Prev / Next Case Study Navigation */}
@@ -564,6 +629,11 @@ export default async function EngineeringProjectPage({
           </main>
         </div>
       </div>
+
+      <ProjectFloatingPill
+        nextSlug={nextProject.slug}
+        nextLabel={`${nextProject.index} · ${nextProject.shortTitle}`}
+      />
     </div>
   );
 }

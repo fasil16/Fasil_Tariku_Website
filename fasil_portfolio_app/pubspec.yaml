@@ -1,7 +1,7 @@
 name: fasil_portfolio_app
 description: Interactive Android portfolio app for Fasil Tariku Wondafrash — Lab Supervisor @ SiT, Electromechanical Engineer & Medical Device Innovator.
 publish_to: "none"
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.5.0

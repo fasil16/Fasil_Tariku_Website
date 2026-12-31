@@ -1,11 +1,28 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Grid,
+  IdCard,
+  Layers,
+  Menu,
+  Search,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { contact, navLinks, profile } from "@/data/portfolio";
 import { cn, useScrollTo } from "@/lib/client-utils";
-import { gsap, MOTION_EVENT, prefersReducedMotion, setReducedMotionPreference } from "@/lib/gsap";
+import {
+  gsap,
+  MOTION_EVENT,
+  prefersReducedMotion,
+  setReducedMotionPreference,
+} from "@/lib/gsap";
+import { playDetent } from "@/lib/soundEngine";
+import { useStudio } from "@/components/providers/StudioProvider";
 import { TelegramIcon } from "@/components/ui/BrandIcons";
 import LiveClock from "./LiveClock";
 import MagneticButton from "./MagneticButton";
@@ -22,7 +39,19 @@ const DRAWER_LINKS = [
   { label: "Contact", href: "#contact" },
 ] as const;
 
-/** Precision rotating gear-dot mark used in the navbar brand lockup. */
+const SECTION_LABELS: { id: string; label: string }[] = [
+  { id: "top", label: "Home" },
+  { id: "engineering-projects", label: "Projects" },
+  { id: "work", label: "Trajectory" },
+  { id: "journey", label: "Experience" },
+  { id: "toolkit", label: "Toolkit" },
+  { id: "media", label: "Media" },
+  { id: "updates", label: "Updates" },
+  { id: "app", label: "Android App" },
+  { id: "endorsements", label: "Endorsements" },
+  { id: "contact", label: "Contact" },
+];
+
 function PrecisionMark({ className }: { className?: string }) {
   return (
     <svg
@@ -52,17 +81,19 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [rendered, setRendered] = useState(false);
   const [motionReduced, setMotionReduced] = useState(false);
+  const [activeLabel, setActiveLabel] = useState("Home");
   const scrollTo = useScrollTo();
 
-  useEffect(() => {
-    const sync = () => setMotionReduced(prefersReducedMotion());
-    const raf = window.requestAnimationFrame(sync);
-    window.addEventListener(MOTION_EVENT, sync);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener(MOTION_EVENT, sync);
-    };
-  }, []);
+  const {
+    blueprintMode,
+    toggleBlueprintMode,
+    indexMode,
+    toggleIndexMode,
+    soundEnabled,
+    toggleSound,
+    setCommandOpen,
+    setIdCardOpen,
+  } = useStudio();
 
   const toggleWrapRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
@@ -77,13 +108,45 @@ export default function Navbar() {
     pathname?.startsWith("/projects");
 
   useEffect(() => {
+    const sync = () => setMotionReduced(prefersReducedMotion());
+    const raf = window.requestAnimationFrame(sync);
+    window.addEventListener(MOTION_EVENT, sync);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener(MOTION_EVENT, sync);
+    };
+  }, []);
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 110);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Animate floating circular menu toggle smoothly on scroll
+  // Live active section indicator inside the floating morphing pill
+  useEffect(() => {
+    if (hiddenRoute) return;
+    const els = SECTION_LABELS.map((s) => document.getElementById(s.id)).filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (hit) {
+          const match = SECTION_LABELS.find((s) => s.id === hit.target.id);
+          if (match) setActiveLabel(match.label);
+        }
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: 0 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [hiddenRoute]);
+
   useEffect(() => {
     const wrap = toggleWrapRef.current;
     if (!wrap) return;
@@ -94,7 +157,8 @@ export default function Navbar() {
     }
     gsap.to(wrap, {
       autoAlpha: show ? 1 : 0,
-      scale: show ? 1 : 0.65,
+      scale: show ? 1 : 0.72,
+      y: show ? 0 : -10,
       duration: show ? 0.35 : 0.25,
       ease: show ? "back.out(1.6)" : "power2.in",
       overwrite: "auto",
@@ -102,15 +166,14 @@ export default function Navbar() {
   }, [scrolled, open]);
 
   const openDrawer = () => {
+    playDetent();
     setRendered(true);
     setOpen(true);
   };
 
   const closeDrawer = () => {
     setOpen(false);
-    if (prefersReducedMotion()) {
-      setRendered(false);
-    }
+    if (prefersReducedMotion()) setRendered(false);
   };
 
   const toggleDrawer = () => {
@@ -118,7 +181,6 @@ export default function Navbar() {
     else openDrawer();
   };
 
-  // GSAP elastic curved-edge drawer timeline
   useEffect(() => {
     if (!rendered) return;
     const backdrop = backdropRef.current;
@@ -171,7 +233,6 @@ export default function Navbar() {
     }
   }, [open, rendered]);
 
-  // Body scroll lock & Escape handler while drawer is open
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -212,7 +273,7 @@ export default function Navbar() {
             <span>© {profile.shortName}</span>
           </a>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex lg:gap-8">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-5 lg:flex lg:gap-6">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -228,18 +289,66 @@ export default function Navbar() {
               </a>
             ))}
             <span className="h-3.5 w-px bg-hairline" aria-hidden />
+            <div className="flex items-center gap-1.5">
+              <MagneticButton
+                showFill={false}
+                strength={0.28}
+                onClick={() => setCommandOpen(true)}
+                title="Command Palette (⌘K)"
+                className="h-8 border border-hairline bg-card/85 px-2.5 font-mono text-[10px] text-muted transition-colors hover:border-teal hover:text-ink"
+              >
+                <Search className="h-3 w-3 text-teal" />
+                <span>⌘K</span>
+              </MagneticButton>
+              <MagneticButton
+                showFill={false}
+                strength={0.28}
+                onClick={toggleBlueprintMode}
+                title="Toggle CAD Blueprint Mode (Shift+B)"
+                ariaPressed={blueprintMode}
+                className={cn(
+                  "h-8 w-8 border transition-colors",
+                  blueprintMode
+                    ? "border-teal bg-teal text-white"
+                    : "border-hairline bg-card/85 text-muted hover:border-teal hover:text-ink",
+                )}
+              >
+                <Grid className="h-3.5 w-3.5" />
+              </MagneticButton>
+              <MagneticButton
+                showFill={false}
+                strength={0.28}
+                onClick={() => setIdCardOpen(true)}
+                title="Digital ID Card / QR"
+                className="h-8 w-8 border border-hairline bg-card/85 text-muted transition-colors hover:border-teal hover:text-ink"
+              >
+                <IdCard className="h-3.5 w-3.5" />
+              </MagneticButton>
+            </div>
+            <span className="h-3.5 w-px bg-hairline" aria-hidden />
             <LiveClock className="whitespace-nowrap text-[11px] text-muted" withSeconds={true} />
           </nav>
 
           {/* Compact mobile/tablet trigger */}
-          <div className="flex shrink-0 items-center gap-3 lg:hidden">
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <LiveClock className="whitespace-nowrap text-[10px] text-muted" withSeconds={false} showLocation={false} />
+            <button
+              type="button"
+              onClick={() => {
+                playDetent();
+                setCommandOpen(true);
+              }}
+              aria-label="Open command palette"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-hairline bg-card text-ink"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </button>
             <button
               type="button"
               onClick={openDrawer}
               aria-label="Open navigation menu"
               aria-expanded={open}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-card text-ink transition-colors hover:border-teal"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-hairline bg-card text-ink transition-colors hover:border-teal"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -247,12 +356,30 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Snellenberg-style floating circular Magnetic Menu Button */}
+      {/* Context-Aware Morphing Magnetic Pill (Snellenberg DNA + live section & ⌘K) */}
       <div
         ref={toggleWrapRef}
         style={{ opacity: 0, visibility: "hidden" }}
-        className="fixed right-5 top-5 z-[60] sm:right-8 lg:right-10"
+        className="fixed right-5 top-5 z-[60] flex items-center gap-2 sm:right-8 lg:right-10"
       >
+        {!open && (
+          <div className="hidden items-center gap-2 rounded-full border border-snow/15 bg-obsidian/92 py-1.5 pl-4 pr-2 text-snow shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md sm:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal-bright" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-snow/90">
+              {activeLabel}
+            </span>
+            <span className="h-3.5 w-px bg-line-dark" aria-hidden />
+            <MagneticButton
+              showFill={false}
+              strength={0.24}
+              onClick={() => setCommandOpen(true)}
+              className="bg-elevated px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-mist transition-colors hover:text-teal-bright"
+            >
+              <Search className="h-2.5 w-2.5" /> ⌘K
+            </MagneticButton>
+          </div>
+        )}
+
         <MagneticButton
           onClick={toggleDrawer}
           ariaLabel={open ? "Close navigation menu" : "Open navigation menu"}
@@ -284,9 +411,9 @@ export default function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
-            className="fixed inset-y-0 right-0 z-[55] flex w-full max-w-md flex-col justify-between bg-obsidian px-8 py-10 text-snow shadow-2xl will-change-transform sm:px-12 sm:py-12"
+            className="fixed inset-y-0 right-0 z-[55] flex w-full max-w-md flex-col justify-between overflow-y-auto bg-obsidian px-8 py-10 text-snow shadow-2xl will-change-transform sm:px-12 sm:py-12"
+            data-lenis-prevent
           >
-            {/* Elastic curved leading edge morphed via GSAP */}
             <svg
               aria-hidden
               viewBox="0 0 100 1000"
@@ -302,7 +429,7 @@ export default function Navbar() {
 
             <div>
               <p className="micro border-b border-line-dark pb-4 text-mist">Navigation</p>
-              <nav className="mt-8 flex flex-col gap-2.5" aria-label="Drawer navigation">
+              <nav className="mt-7 flex flex-col gap-2" aria-label="Drawer navigation">
                 {DRAWER_LINKS.map((item) => (
                   <a
                     key={item.href}
@@ -312,7 +439,7 @@ export default function Navbar() {
                       e.preventDefault();
                       handleNav(item.href);
                     }}
-                    className="group flex items-center justify-between py-1.5 text-3xl font-medium tracking-tight text-snow/90 transition-colors hover:text-teal-bright sm:text-[2.6rem] sm:leading-tight"
+                    className="group flex items-center justify-between py-1 text-3xl font-medium tracking-tight text-snow/90 transition-colors hover:text-teal-bright sm:text-[2.45rem] sm:leading-tight"
                   >
                     <span>{item.label}</span>
                     <span className="h-2 w-2 scale-0 rounded-full bg-teal-bright transition-transform duration-300 group-hover:scale-100" />
@@ -321,7 +448,61 @@ export default function Navbar() {
               </nav>
             </div>
 
-            <div className="space-y-6 border-t border-line-dark pt-6">
+            <div className="mt-6 space-y-5 border-t border-line-dark pt-5">
+              {/* Precision Instrument Controls */}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={toggleBlueprintMode}
+                  aria-pressed={blueprintMode}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.11em] transition-colors",
+                    blueprintMode
+                      ? "border-teal-bright bg-teal-bright/15 text-teal-bright"
+                      : "border-line-dark bg-elevated text-mist hover:text-snow",
+                  )}
+                >
+                  <Grid className="h-3 w-3" /> Blueprint
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleIndexMode}
+                  aria-pressed={indexMode === "swiss"}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.11em] transition-colors",
+                    indexMode === "swiss"
+                      ? "border-teal-bright bg-teal-bright/15 text-teal-bright"
+                      : "border-line-dark bg-elevated text-mist hover:text-snow",
+                  )}
+                >
+                  <Layers className="h-3 w-3" /> {indexMode === "swiss" ? "Swiss" : "Editorial"}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  aria-pressed={soundEnabled}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.11em] transition-colors",
+                    soundEnabled
+                      ? "border-amber/60 bg-amber/15 text-amber"
+                      : "border-line-dark bg-elevated text-mist hover:text-snow",
+                  )}
+                >
+                  {soundEnabled ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+                  Sound: {soundEnabled ? "ON" : "OFF"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeDrawer();
+                    window.setTimeout(() => setIdCardOpen(true), 200);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line-dark bg-elevated px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.11em] text-mist transition-colors hover:border-teal-bright/50 hover:text-snow"
+                >
+                  <IdCard className="h-3 w-3" /> ID / QR
+                </button>
+              </div>
+
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="micro text-mist">Location &amp; Local Time</p>
@@ -344,6 +525,7 @@ export default function Navbar() {
                   Motion: {motionReduced ? "Reduced" : "ON"}
                 </button>
               </div>
+
               <div>
                 <p className="micro text-mist">Connect</p>
                 <div className="mt-3 flex flex-wrap gap-4 text-sm text-snow/90">

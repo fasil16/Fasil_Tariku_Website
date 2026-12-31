@@ -119,6 +119,8 @@ class _InteractiveSchematicState extends State<InteractiveSchematic>
         SchematicKind.ppe => 'TAP TO REPLAY BATCH',
         SchematicKind.cnc => 'LIVE TRACE MILLING',
         SchematicKind.assistive => 'ACOUSTIC + ULTRASONIC',
+        SchematicKind.evkart => 'IN SIZING · EV ARCHITECTURE',
+        SchematicKind.nexasense => 'EDGE HUB · MVP ARCHITECTURE',
       };
 
   @override
@@ -266,6 +268,10 @@ class _SchematicPainter extends CustomPainter {
         _paintTurbine(canvas);
       case SchematicKind.ppe:
         _paintPpe(canvas);
+      case SchematicKind.evkart:
+        _paintEvKart(canvas);
+      case SchematicKind.nexasense:
+        _paintNexaSense(canvas);
     }
 
     canvas.restore();
@@ -770,6 +776,167 @@ class _SchematicPainter extends CustomPainter {
 
     _label(canvas, 'FRONTLINE HOSPITAL DISTRIBUTION', const Offset(200, 208),
         _muted, size: 6.5, align: TextAlign.center);
+  }
+
+  void _paintEvKart(Canvas canvas) {
+    final stroke = Paint()
+      ..color = _stroke
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    final amberLine = Paint()
+      ..color = _amber
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    final tealLine = Paint()
+      ..color = _teal
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final fill = Paint()..color = _panel;
+
+    _label(canvas, 'FIG.07 · ELECTRIC KART ARCHITECTURE', const Offset(22, 18),
+        _muted, size: 7.5);
+    _label(canvas, 'IN SIZING / PRE-BENCH', const Offset(378, 18), _amber,
+        size: 7.2, align: TextAlign.right);
+
+    // Tubular chassis outline
+    final chassis = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(88, 66, 224, 108),
+      const Radius.circular(18),
+    );
+    canvas.drawRRect(chassis, fill);
+    canvas.drawRRect(chassis, stroke);
+
+    // Four wheels
+    for (final r in const [
+      Rect.fromLTWH(78, 52, 42, 18),
+      Rect.fromLTWH(78, 170, 42, 18),
+      Rect.fromLTWH(276, 48, 52, 22),
+      Rect.fromLTWH(276, 170, 52, 22),
+    ]) {
+      final rr = RRect.fromRectAndRadius(r, const Radius.circular(5));
+      canvas.drawRRect(rr, fill);
+      canvas.drawRRect(rr, stroke);
+    }
+
+    // Front steering / E-Stop & VCU
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(106, 94, 42, 52), const Radius.circular(5)),
+      tealLine,
+    );
+    _label(canvas, 'VCU', const Offset(127, 114), _teal, size: 7.2, align: TextAlign.center);
+    _label(canvas, 'E-STOP', const Offset(127, 125), _amber, size: 6.0, align: TextAlign.center);
+
+    // Center Traction Battery Pack + BMS
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(164, 88, 72, 64), const Radius.circular(6)),
+      amberLine,
+    );
+    _label(canvas, 'PACK + BMS', const Offset(200, 114), _amber, size: 6.8, align: TextAlign.center);
+    _label(canvas, 'THERMAL / OC', const Offset(200, 126), _muted, size: 5.8, align: TextAlign.center);
+
+    // Rear controller + motor & axle
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(252, 92, 44, 56), const Radius.circular(5)),
+      tealLine,
+    );
+    _label(canvas, 'MOTOR', const Offset(274, 114), _teal, size: 6.4, align: TextAlign.center);
+    _label(canvas, 'AXLE', const Offset(274, 125), _muted, size: 5.8, align: TextAlign.center);
+    canvas.drawLine(const Offset(302, 70), const Offset(302, 170), stroke);
+
+    // Animated telemetry pulse along bus
+    final p = (t * 0.45) % 1.0;
+    final px = 148.0 + p * 104.0;
+    canvas.drawLine(const Offset(148, 120), const Offset(164, 120), amberLine);
+    canvas.drawLine(const Offset(236, 120), const Offset(252, 120), tealLine);
+    canvas.drawCircle(Offset(px, 120), 3.4, Paint()..color = _amber);
+
+    // Front brake line glow
+    final pulse = 0.5 + 0.5 * math.sin(t * 2.5);
+    canvas.drawCircle(
+      const Offset(98, 120),
+      5.0 + pulse * 2.0,
+      Paint()..color = _teal.withAlpha((100 + pulse * 100).round()),
+    );
+
+    _label(canvas, 'CHASSIS · BMS · VCU · TELEMETRY — BUILD LOG UPCOMING',
+        const Offset(200, 208), _muted, size: 6.3, align: TextAlign.center);
+  }
+
+  void _paintNexaSense(Canvas canvas) {
+    final fill = Paint()..color = _panel;
+    final stroke = Paint()
+      ..color = _stroke
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final tealLine = Paint()
+      ..color = _teal
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    _label(canvas, 'FIG.08 · NEXASENSE EDGE IOT ECOSYSTEM', const Offset(22, 18),
+        _muted, size: 7.5);
+    _label(canvas, 'MVP ARCHITECTURE', const Offset(378, 18), _teal,
+        size: 7.2, align: TextAlign.right);
+
+    const hubCenter = Offset(200, 120);
+    final nodes = <(Offset, String, Color)>[
+      (const Offset(72, 74), 'WATER', _teal),
+      (const Offset(72, 120), 'POWER', _amber),
+      (const Offset(72, 166), 'FIRE / ENV', _stroke),
+      (const Offset(328, 78), 'MQTT / MB', _teal),
+      (const Offset(328, 120), 'FASTAPI', _stroke),
+      (const Offset(328, 162), 'TSDB + UI', _teal),
+    ];
+
+    // Links + animated telemetry packets
+    for (var i = 0; i < nodes.length; i++) {
+      final n = nodes[i];
+      canvas.drawLine(
+        n.$1,
+        hubCenter,
+        Paint()
+          ..color = n.$3.withAlpha(115)
+          ..strokeWidth = 1.2,
+      );
+      final frac = ((t * 0.42 + i * 0.17) % 1.0);
+      final dot = i < 3
+          ? Offset.lerp(n.$1, hubCenter, frac)!
+          : Offset.lerp(hubCenter, n.$1, frac)!;
+      canvas.drawCircle(dot, 2.8, Paint()..color = n.$3);
+    }
+
+    // Sensor / backend boxes
+    for (final n in nodes) {
+      final r = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: n.$1, width: 78, height: 28),
+        const Radius.circular(6),
+      );
+      canvas.drawRRect(r, fill);
+      canvas.drawRRect(r, Paint()..color = n.$3.withAlpha(190)..style = PaintingStyle.stroke..strokeWidth = 1.2);
+      _label(canvas, n.$2, Offset(n.$1.dx, n.$1.dy - 4), n.$3,
+          size: 6.4, align: TextAlign.center);
+    }
+
+    // Central NEXA Core hub
+    final hubRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: hubCenter, width: 96, height: 64),
+      const Radius.circular(10),
+    );
+    canvas.drawRRect(hubRect, fill);
+    canvas.drawRRect(hubRect, tealLine);
+    canvas.drawRRect(hubRect.deflate(5), Paint()..color = _teal.withAlpha(45)..style = PaintingStyle.stroke..strokeWidth = 0.8);
+    _label(canvas, 'NEXA CORE', const Offset(200, 108), _teal,
+        size: 7.4, align: TextAlign.center);
+    _label(canvas, 'ESP32-S3 HUB', const Offset(200, 120), _stroke,
+        size: 6.0, align: TextAlign.center);
+    _label(canvas, 'EDGE BUFFER', const Offset(200, 132), _amber,
+        size: 5.5, align: TextAlign.center);
+
+    // Corner registration mark
+    canvas.drawCircle(const Offset(200, 120), 42 + 4 * math.sin(t * 2.0), stroke..color = _teal.withAlpha(40));
+
+    _label(canvas, 'OFFLINE-RESILIENT · EN / አማርኛ COMMAND CENTER',
+        const Offset(200, 208), _muted, size: 6.3, align: TextAlign.center);
   }
 
   @override

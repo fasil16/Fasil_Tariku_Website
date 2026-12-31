@@ -312,7 +312,7 @@ class _TrajectoryTabState extends State<TrajectoryTab>
             if (showBuilt) ...[
               _ChapterBanner(
                 label: 'FLAGSHIP R&D PROTOTYPES',
-                badge: '3 CASE STUDIES · 11 PHOTOS',
+                badge: '5 CASE STUDIES · 11 PHOTOS + 2 CAD',
                 color: accent,
                 isDark: isDark,
                 highlightAmber: true,
@@ -361,11 +361,18 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    HardwareCalloutPhoto(
-                                      assetPath: fp.photos.first.assetPath,
-                                      blueprintMode: widget.studio.blueprintMode,
-                                      padding: const EdgeInsets.all(4),
-                                    ),
+                                    if (fp.photos.isNotEmpty)
+                                      HardwareCalloutPhoto(
+                                        assetPath: fp.photos.first.assetPath,
+                                        blueprintMode: widget.studio.blueprintMode,
+                                        padding: const EdgeInsets.all(4),
+                                      )
+                                    else
+                                      InteractiveSchematic(
+                                        kind: fp.schematic ?? SchematicKind.evkart,
+                                        height: 120,
+                                        interactive: false,
+                                      ),
                                     Positioned(
                                       right: 6,
                                       bottom: 6,
@@ -377,9 +384,16 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                                           borderRadius: BorderRadius.circular(14),
                                         ),
                                         child: Text(
-                                          '${fp.photos.length} PHOTOS',
+                                          fp.photos.isNotEmpty
+                                              ? '${fp.photos.length} PHOTOS'
+                                              : (fp.featured
+                                                  ? 'UPCOMING FLAGSHIP'
+                                                  : 'MVP ARCHITECTURE'),
                                           style: AppTheme.mono(
-                                              size: 8, color: AppColors.tealBright),
+                                              size: 8,
+                                              color: fp.featured
+                                                  ? AppColors.amber
+                                                  : AppColors.tealBright),
                                         ),
                                       ),
                                     ),
@@ -593,6 +607,7 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                   child: _ActiveBuildCard(
                     buildItem: build,
                     isDark: isDark,
+                    blueprintMode: widget.studio.blueprintMode,
                     onDelete: build.isLocalDraft
                         ? () async {
                             setState(() => _localDrafts.removeWhere((d) => d.id == build.id));
@@ -619,40 +634,69 @@ class _TrajectoryTabState extends State<TrajectoryTab>
               const SizedBox(height: 12),
               ...List.generate(futurePathway.length, (idx) {
                 final m = futurePathway[idx];
-                final illuminated = _illuminatedFutureId == m.id;
-                final baseAlpha = (0.82 - idx * 0.05).clamp(0.70, 0.85);
+                final isFeatured = m.featured;
+                final illuminated = isFeatured || _illuminatedFutureId == m.id;
+                final baseAlpha = isFeatured
+                    ? 1.0
+                    : (0.82 - idx * 0.05).clamp(0.70, 0.85);
+                final targetFlagship = m.detailSlug == null
+                    ? null
+                    : flagshipPrototypes
+                        .where((fp) => fp.slug == m.detailSlug)
+                        .firstOrNull;
                 return _RailRow(
-                  railColor: muted.withAlpha(((1.0 - idx * 0.25) * 140).round()),
+                  railColor: isFeatured
+                      ? AppColors.amber.withAlpha(200)
+                      : muted.withAlpha(((1.0 - idx * 0.25) * 140).round()),
                   dashedRail: true,
-                  nodeDashed: true,
-                  nodeColor: illuminated ? accent : muted,
+                  nodeDashed: !isFeatured,
+                  nodeColor: isFeatured
+                      ? AppColors.amber
+                      : (illuminated ? accent : muted),
                   isLast: idx == futurePathway.length - 1,
                   child: GestureDetector(
                     onTap: () {
                       HapticFeedback.selectionClick();
+                      if (targetFlagship != null) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FlagshipProjectScreen(
+                              project: targetFlagship,
+                              isDark: isDark,
+                              blueprintMode: widget.studio.blueprintMode,
+                            ),
+                          ),
+                        );
+                        return;
+                      }
                       setState(() {
                         _illuminatedFutureId = illuminated ? null : m.id;
                       });
                     },
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 280),
-                      opacity: illuminated ? 0.96 : baseAlpha,
+                      opacity: isFeatured ? 1.0 : (illuminated ? 0.96 : baseAlpha),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 280),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.card(isDark),
+                          color: isFeatured
+                              ? const Color(0xFF0E1116)
+                              : AppColors.card(isDark),
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: illuminated
-                                ? accent.withAlpha(180)
-                                : muted.withAlpha(100),
-                            width: illuminated ? 1.4 : 1.0,
+                            color: isFeatured
+                                ? AppColors.amber.withAlpha(185)
+                                : (illuminated
+                                    ? accent.withAlpha(180)
+                                    : muted.withAlpha(100)),
+                            width: (isFeatured || illuminated) ? 1.4 : 1.0,
                           ),
                           boxShadow: illuminated
                               ? [
                                   BoxShadow(
-                                    color: accent.withAlpha(38),
+                                    color: (isFeatured ? AppColors.amber : accent)
+                                        .withAlpha(38),
                                     blurRadius: 20,
                                   ),
                                 ]
@@ -666,23 +710,33 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                               children: [
                                 Text(
                                   m.code,
-                                  style: AppTheme.mono(size: 10, color: muted),
+                                  style: AppTheme.mono(
+                                    size: 10,
+                                    color: isFeatured ? AppColors.amber : muted,
+                                  ),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
+                                    color: isFeatured
+                                        ? AppColors.amber.withAlpha(28)
+                                        : Colors.transparent,
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
-                                      color: (illuminated ? accent : muted)
-                                          .withAlpha(120),
+                                      color: (isFeatured
+                                              ? AppColors.amber
+                                              : (illuminated ? accent : muted))
+                                          .withAlpha(140),
                                     ),
                                   ),
                                   child: Text(
                                     m.tag,
                                     style: AppTheme.mono(
                                       size: 8.5,
-                                      color: illuminated ? accent : muted,
+                                      color: isFeatured
+                                          ? AppColors.amber
+                                          : (illuminated ? accent : muted),
                                       letterSpacing: 1.0,
                                     ),
                                   ),
@@ -693,8 +747,8 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                             Text(
                               m.title,
                               style: AppTheme.display(
-                                size: 17,
-                                color: ink,
+                                size: isFeatured ? 19 : 17,
+                                color: isFeatured ? const Color(0xFFF3F5F7) : ink,
                                 letterSpacing: -0.3,
                               ),
                             ),
@@ -704,15 +758,44 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                               style: TextStyle(
                                 fontSize: 12.5,
                                 height: 1.45,
-                                color: illuminated ? ink.withAlpha(220) : muted,
+                                color: isFeatured
+                                    ? const Color(0xFF94A3B8)
+                                    : (illuminated ? ink.withAlpha(220) : muted),
                               ),
                             ),
+                            if (m.specsNote != null) ...[
+                              const SizedBox(height: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.amber.withAlpha(20),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                      color: AppColors.amber.withAlpha(90)),
+                                ),
+                                child: Text(
+                                  m.specsNote!,
+                                  style: AppTheme.mono(
+                                    size: 8.5,
+                                    color: AppColors.amber,
+                                    letterSpacing: 0.6,
+                                  ),
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 10),
                             Text(
-                              illuminated ? 'TAP TO DIM · ${m.domain}' : 'TAP TO ILLUMINATE · ${m.domain}',
+                              targetFlagship != null
+                                  ? 'EXPLORE ARCHITECTURE → · ${m.domain}'
+                                  : (illuminated
+                                      ? 'TAP TO DIM · ${m.domain}'
+                                      : 'TAP TO ILLUMINATE · ${m.domain}'),
                               style: AppTheme.mono(
                                 size: 9,
-                                color: illuminated ? accent : muted,
+                                color: isFeatured
+                                    ? AppColors.tealBright
+                                    : (illuminated ? accent : muted),
                                 letterSpacing: 0.7,
                               ),
                             ),
@@ -1085,11 +1168,13 @@ class _ActiveBuildCard extends StatelessWidget {
   const _ActiveBuildCard({
     required this.buildItem,
     required this.isDark,
+    this.blueprintMode = false,
     this.onDelete,
   });
 
   final CurrentProject buildItem;
   final bool isDark;
+  final bool blueprintMode;
   final VoidCallback? onDelete;
 
   @override
@@ -1192,6 +1277,34 @@ class _ActiveBuildCard extends StatelessWidget {
                 )
                 .toList(),
           ),
+          if (buildItem.detailSlug != null) ...[
+            const SizedBox(height: 12),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                foregroundColor: accent,
+                side: BorderSide(color: accent.withAlpha(110)),
+              ),
+              onPressed: () {
+                final target = flagshipPrototypes
+                    .where((fp) => fp.slug == buildItem.detailSlug)
+                    .firstOrNull;
+                if (target == null) return;
+                HapticFeedback.lightImpact();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => FlagshipProjectScreen(
+                      project: target,
+                      isDark: isDark,
+                      blueprintMode: blueprintMode,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.architecture_rounded, size: 14),
+              label: Text('ARCHITECTURE →', style: AppTheme.mono(size: 9.5, color: accent)),
+            ),
+          ],
         ],
       ),
     );

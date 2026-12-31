@@ -105,16 +105,17 @@ export default function AppDownloadSection({ hasPortrait, hasQr }: AppDownloadSe
                   <span>Download APK ({androidApp.sizeLabel})</span>
                 </MagneticButton>
 
-                <a
+                <MagneticButton
                   href={androidApp.releaseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-line-dark bg-elevated/70 px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-snow transition-colors hover:border-teal-bright/60 hover:text-teal-bright"
+                  external
+                  strength={0.28}
+                  fillClassName="bg-teal/20"
+                  className="border border-line-dark bg-elevated/70 px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-snow transition-colors hover:border-teal-bright/60 hover:text-teal-bright"
                 >
                   <Smartphone className="h-3.5 w-3.5 text-teal-bright" />
                   Release Notes
                   <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                </MagneticButton>
               </div>
 
               <p className="mt-4 font-mono text-[10px] leading-relaxed text-mist">

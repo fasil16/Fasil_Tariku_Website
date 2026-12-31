@@ -7,7 +7,8 @@ void main() {
     expect(PortfolioProfile.location, contains('Addis Ababa'));
     expect(PortfolioProfile.telegramHandle, '@FA16AD');
     expect(builtProjects.length, 6);
-    expect(defaultCurrentProjects.length, 2);
-    expect(futurePathway.length, 3);
+    expect(defaultCurrentProjects.length, 3);
+    expect(futurePathway.length, 4);
+    expect(flagshipPrototypes.length, 5);
   });
 }

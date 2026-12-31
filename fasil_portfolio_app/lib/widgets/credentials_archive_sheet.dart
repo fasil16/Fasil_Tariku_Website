@@ -4,6 +4,7 @@ import '../data/portfolio_data.dart';
 import '../services/link_service.dart';
 import '../theme/app_theme.dart';
 import 'proof_sheet.dart';
+import 'proof_network_graph.dart';
 
 /// Filterable Verified Credentials Gallery (24 unique sanitized certificates &
 /// official letters) with instant pinch-to-zoom Lightbox and live OpenWHO link.
@@ -39,6 +40,7 @@ class _CredentialsArchiveBodyState extends State<_CredentialsArchiveBody> {
   ];
 
   String _selected = 'All';
+  bool _networkView = false;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +88,34 @@ class _CredentialsArchiveBodyState extends State<_CredentialsArchiveBody> {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                ChoiceChip(
+                  selected: !_networkView,
+                  label: Text('Archive Grid', style: AppTheme.mono(size: 9.5)),
+                  selectedColor: accent,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _networkView = false);
+                  },
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  selected: _networkView,
+                  label: Text('Proof Network', style: AppTheme.mono(size: 9.5)),
+                  selectedColor: accent,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _networkView = true);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (!_networkView) ...[
           SizedBox(
             height: 44,
             child: ListView.separated(
@@ -119,6 +149,26 @@ class _CredentialsArchiveBodyState extends State<_CredentialsArchiveBody> {
             ),
           ),
           const SizedBox(height: 8),
+          ],
+          if (_networkView)
+            Expanded(
+              child: ListView(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                children: [
+                  ProofNetworkGraph(
+                    onSelectCertificate: (cert) {
+                      showPhotoLightbox(
+                        context,
+                        photos: [cert.toPhotoItem()],
+                        title: cert.title,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            )
+          else
           Expanded(
             child: ListView.builder(
               controller: controller,

@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Camera, ChevronDown, FlaskConical, Sparkles } from "lucide-react";
+import { ArrowUpRight, Camera, ChevronDown, FlaskConical, Sparkles, Zap } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   currentProjects,
@@ -21,6 +22,10 @@ import { gsap, prefersReducedMotion, setupScrollReveals } from "@/lib/gsap";
 import ProjectBlueprint from "@/components/visuals/ProjectBlueprints";
 import ProjectSpecDrawer from "@/components/ui/ProjectSpecDrawer";
 import EvidenceDrawer from "@/components/ui/EvidenceDrawer";
+import HardwareSplitSlider from "@/components/ui/HardwareSplitSlider";
+import OvsiEnvelopeSandbox from "@/components/sandboxes/OvsiEnvelopeSandbox";
+import MagneticButton from "@/components/layout/MagneticButton";
+import { playDetent } from "@/lib/soundEngine";
 
 interface WorkSectionProps {
   /** Map of project id -> whether a real image exists in /public/images/projects/. */
@@ -45,6 +50,9 @@ function buildActiveEvidence(build: CurrentProject): EvidenceItem {
     ],
     verificationNote:
       "Active in-progress laboratory initiative supervised by Fasil at SiT. Public photos and bench-test outcomes will be added once milestones are cleared.",
+    ...(build.detailHref
+      ? { links: [{ label: "Open System Architecture", url: build.detailHref, external: false }] }
+      : {}),
   };
 }
 
@@ -59,11 +67,18 @@ function buildFutureEvidence(milestone: FutureMilestone): EvidenceItem {
     summary: milestone.summary,
     details: [
       { label: "Horizon Code", value: milestone.code },
+      ...(milestone.featured ? [{ label: "Tier", value: "Upcoming Flagship Mega Project" }] : []),
       { label: "Stage", value: milestone.tag },
       { label: "Domain", value: milestone.domain },
+      ...(milestone.specsNote ? [{ label: "Validation Status", value: milestone.specsNote }] : []),
+      ...(milestone.tags ? [{ label: "Scope", value: milestone.tags.join(" · ") }] : []),
     ],
     verificationNote:
+      milestone.specsNote ??
       "Strategic future direction rather than a completed build. As work begins, it graduates to Chapter 02 (Building Now) and then Chapter 01 (Built).",
+    ...(milestone.detailHref
+      ? { links: [{ label: "Explore Flagship Architecture", url: milestone.detailHref, external: false }] }
+      : {}),
   };
 }
 
@@ -142,7 +157,17 @@ function ActiveBuildCard({
               ))}
             </div>
 
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center gap-5">
+              {build.detailHref && (
+                <Link
+                  href={build.detailHref}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:text-teal"
+                >
+                  <span>Architecture</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-teal" />
+                </Link>
+              )}
+
               <button
                 type="button"
                 onClick={() => onInspect(buildActiveEvidence(build))}
@@ -218,6 +243,8 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
   const [hovered, setHovered] = useState<Project | null>(null);
   const [selected, setSelected] = useState<Project | null>(null);
   const [evidence, setEvidence] = useState<EvidenceItem | null>(null);
+  const [revealTab, setRevealTab] = useState<"ovsi-hx" | "ovsi-psa" | "delta">("ovsi-hx");
+  const [showEnvelope, setShowEnvelope] = useState(false);
   const canHover = useCanHover();
 
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -406,21 +433,22 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
             {trajectoryFilters.map((item) => {
               const active = filter === item;
               return (
-                <button
+                <MagneticButton
                   key={item}
-                  type="button"
+                  showFill={false}
+                  strength={0.22}
                   role="tab"
-                  aria-selected={active}
+                  ariaSelected={active}
                   onClick={() => setFilter(item)}
                   className={cn(
-                    "relative cursor-pointer whitespace-nowrap rounded-full border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors sm:text-[11px]",
+                    "whitespace-nowrap border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors sm:text-[11px]",
                     active
                       ? "border-obsidian bg-obsidian text-snow"
                       : "border-hairline bg-card text-muted hover:border-ink hover:text-ink",
                   )}
                 >
                   {item}
-                </button>
+                </MagneticButton>
               );
             })}
           </div>
@@ -459,7 +487,11 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
               <div
                 className="hidden border-t border-hairline md:block"
                 onPointerMove={onListMove}
-                onPointerLeave={() => setHovered(null)}
+                onPointerLeave={() => {
+                  lastXRef.current = 0;
+                  quickRef.current?.rotate(0);
+                  setHovered(null);
+                }}
               >
                 {projects.map((project) => {
                   const isHovered = hovered?.id === project.id;
@@ -653,51 +685,237 @@ export default function WorkSection({ projectPhotos }: WorkSectionProps) {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-                {futurePathway.map((milestone, idx) => {
-                  const restOpacity =
-                    idx === 0 ? "opacity-[0.72]" : idx === 1 ? "opacity-[0.68]" : "opacity-[0.64]";
-                  return (
+              <div className="space-y-5">
+                {futurePathway
+                  .filter((m) => m.featured)
+                  .map((milestone) => (
                     <article key={milestone.id} data-reveal className="relative">
-                      {idx === 0 && (
-                        <span
-                          aria-hidden
-                          className="absolute -left-5 top-7 h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-dashed border-muted bg-paper sm:-left-7"
-                        />
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setEvidence(buildFutureEvidence(milestone))}
-                        className={cn(
-                          "group flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border border-dashed border-ink/25 bg-card/80 p-6 text-left transition-all duration-300 hover:border-teal/60 hover:bg-card hover:opacity-100 focus-visible:opacity-100",
-                          restOpacity,
-                        )}
+                      <span
+                        aria-hidden
+                        className="absolute -left-5 top-8 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded-full bg-paper sm:-left-7"
                       >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                            <span>{milestone.code}</span>
-                            <span className="rounded-full border border-dashed border-ink/20 px-2.5 py-0.5 text-[9px] tracking-[0.14em] text-ink/75">
-                              {milestone.tag}
-                            </span>
+                        <span className="absolute h-4 w-4 animate-ping rounded-full bg-amber/35" />
+                        <span className="relative h-2.5 w-2.5 rounded-full border-2 border-amber bg-obsidian" />
+                      </span>
+
+                      <div className="group overflow-hidden rounded-2xl border border-dashed border-amber/55 bg-obsidian text-snow opacity-[0.92] transition-all duration-300 hover:border-amber hover:opacity-100">
+                        <div className="grid grid-cols-1 lg:grid-cols-12">
+                          <div className="border-b border-line-dark bg-[#0A0D12] lg:col-span-5 lg:border-b-0 lg:border-r">
+                            <ProjectBlueprint
+                              kind={milestone.blueprint ?? "evkart"}
+                              tone="dark"
+                              hideHeader
+                            />
                           </div>
-                          <h4 className="mt-4 text-lg font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-teal">
-                            {milestone.title}
-                          </h4>
-                          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted">
-                            {milestone.summary}
-                          </p>
+
+                          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+                            <div>
+                              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+                                <span className="inline-flex items-center gap-1.5 font-semibold text-amber">
+                                  <Zap className="h-3.5 w-3.5" />
+                                  {milestone.code} · {milestone.tag}
+                                </span>
+                                <span className="rounded-full border border-amber/35 bg-amber/10 px-2.5 py-0.5 text-[9px] text-amber">
+                                  In Sizing
+                                </span>
+                              </div>
+
+                              <h4 className="mt-4 text-2xl font-semibold tracking-tight text-snow transition-colors group-hover:text-teal-bright sm:text-[1.75rem]">
+                                {milestone.title}
+                              </h4>
+
+                              <p className="mt-3 text-sm leading-relaxed text-mist">
+                                {milestone.summary}
+                              </p>
+
+                              {milestone.specsNote && (
+                                <p className="mt-4 rounded-xl border border-dashed border-amber/35 bg-amber/[0.06] px-3.5 py-2 font-mono text-[10px] text-snow/80">
+                                  {milestone.specsNote}
+                                </p>
+                              )}
+
+                              {milestone.tags && (
+                                <div className="mt-4 flex flex-wrap gap-1.5">
+                                  {milestone.tags.map((t) => (
+                                    <span
+                                      key={t}
+                                      className="rounded-full border border-line-dark bg-elevated px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-snow/80"
+                                    >
+                                      {t}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line-dark pt-4">
+                              {milestone.detailHref && (
+                                <MagneticButton
+                                  href={milestone.detailHref}
+                                  strength={0.26}
+                                  fillClassName="bg-amber"
+                                  className="bg-teal px-5 py-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-obsidian"
+                                >
+                                  <span>Full Architecture</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5" />
+                                </MagneticButton>
+                              )}
+                              <MagneticButton
+                                showFill={false}
+                                strength={0.24}
+                                onClick={() => setEvidence(buildFutureEvidence(milestone))}
+                                className="border border-line-dark bg-elevated px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-snow transition-colors hover:border-teal-bright hover:text-teal-bright"
+                              >
+                                <span>Build Brief</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </MagneticButton>
+                            </div>
+                          </div>
                         </div>
-                        <div className="mt-5 flex items-center justify-between border-t border-dashed border-hairline pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                          <span>{milestone.domain}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-teal opacity-70 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
-                        </div>
-                      </button>
+                      </div>
                     </article>
-                  );
-                })}
+                  ))}
+
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                  {futurePathway
+                    .filter((m) => !m.featured)
+                    .map((milestone, idx) => {
+                      const restOpacity =
+                        idx === 0 ? "opacity-[0.72]" : idx === 1 ? "opacity-[0.68]" : "opacity-[0.64]";
+                      return (
+                        <article key={milestone.id} data-reveal className="relative">
+                          {idx === 0 && (
+                            <span
+                              aria-hidden
+                              className="absolute -left-5 top-7 h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-dashed border-muted bg-paper sm:-left-7"
+                            />
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setEvidence(buildFutureEvidence(milestone))}
+                            className={cn(
+                              "group flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border border-dashed border-ink/25 bg-card/80 p-6 text-left transition-all duration-300 hover:border-teal/60 hover:bg-card hover:opacity-100 focus-visible:opacity-100",
+                              restOpacity,
+                            )}
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                <span>{milestone.code}</span>
+                                <span className="rounded-full border border-dashed border-ink/20 px-2.5 py-0.5 text-[9px] tracking-[0.14em] text-ink/75">
+                                  {milestone.tag}
+                                </span>
+                              </div>
+                              <h4 className="mt-4 text-lg font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-teal">
+                                {milestone.title}
+                              </h4>
+                              <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted">
+                                {milestone.summary}
+                              </p>
+                            </div>
+                            <div className="mt-5 flex items-center justify-between border-t border-dashed border-hairline pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                              <span>{milestone.domain}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5 text-teal opacity-70 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                            </div>
+                          </button>
+                        </article>
+                      );
+                    })}
+                </div>
               </div>
             </div>
           )}
+
+          {/* ── INTERACTIVE HARDWARE REVEAL (Split-Curtain Comparisons) ── */}
+          <div className="mt-16 rounded-2xl border border-hairline bg-card p-5 sm:mt-20 sm:p-8" data-reveal>
+            <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+              <div>
+                <p className="micro text-teal">Interactive Hardware Reveal · Drag Divider</p>
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+                  Exterior ↔ Internals &amp; Sketch ↔ Built Hardware
+                </h3>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: "ovsi-hx" as const, label: "OVSI: Heat Exchanger" },
+                  { id: "ovsi-psa" as const, label: "OVSI: PSA Sieve Beds" },
+                  { id: "delta" as const, label: "Delta: Sketch → Build" },
+                ].map((tab) => (
+                  <MagneticButton
+                    key={tab.id}
+                    showFill={false}
+                    strength={0.22}
+                    onClick={() => setRevealTab(tab.id)}
+                    className={cn(
+                      "border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors",
+                      revealTab === tab.id
+                        ? "border-obsidian bg-obsidian text-snow"
+                        : "border-hairline bg-paper text-muted hover:border-teal hover:text-ink",
+                    )}
+                  >
+                    {tab.label}
+                  </MagneticButton>
+                ))}
+              </div>
+            </div>
+
+            <div className="mx-auto max-w-4xl">
+            {revealTab === "ovsi-hx" && (
+              <HardwareSplitSlider
+                beforeSrc="/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg"
+                beforeAlt="OVSI exterior sheet-metal enclosure and oxygen flowmeter"
+                beforeLabel="Exterior Enclosure"
+                afterSrc="/images/projects/oxygen-concentrator-ovsi/internal-heat-exchanger-tank.jpg"
+                afterAlt="OVSI open rear assembly showing blue surge tank and copper heat exchanger"
+                afterLabel="Heat Exchanger & Tank"
+                caption="OVSI Oxygen Concentrator — drag divider to inspect inside the sheet-metal chassis."
+              />
+            )}
+            {revealTab === "ovsi-psa" && (
+              <HardwareSplitSlider
+                beforeSrc="/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg"
+                beforeAlt="OVSI exterior sheet-metal enclosure and oxygen flowmeter"
+                beforeLabel="Exterior Enclosure"
+                afterSrc="/images/projects/oxygen-concentrator-ovsi/internal-psa-sieve-beds.jpg"
+                afterAlt="OVSI internal twin aluminum PSA sieve columns and pneumatic manifold"
+                afterLabel="PSA Sieve Beds"
+                caption="OVSI Oxygen Concentrator — twin aluminum pressure swing adsorption (PSA) columns."
+              />
+            )}
+            {revealTab === "delta" && (
+              <HardwareSplitSlider
+                beforeSrc="/images/projects/delta-3d-printer/delta-kinematics-design-sketch.jpg"
+                beforeAlt="Original hand-drawn Delta printer kinematics calculation notebook"
+                beforeLabel="Hand Sketch"
+                afterSrc="/images/projects/delta-3d-printer/delta-standalone-frame.jpg"
+                afterAlt="Fabricated standalone Delta 3D printer structural frame"
+                afterLabel="Fabricated Delta"
+                caption="Delta-Type 3D Printer — original geometry calculations vs. built campus hardware."
+              />
+            )}
+            </div>
+
+            {revealTab.startsWith("ovsi") && (
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playDetent();
+                    setShowEnvelope((v) => !v);
+                  }}
+                  className="cursor-pointer font-mono text-[10.5px] uppercase tracking-[0.12em] text-teal underline decoration-teal/40 underline-offset-4 hover:text-ink"
+                >
+                  {showEnvelope
+                    ? "Hide OVSI Operating Envelope Explorer"
+                    : "Open OVSI Operating Envelope Explorer →"}
+                </button>
+                {showEnvelope && (
+                  <div className="mt-4">
+                    <OvsiEnvelopeSandbox />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

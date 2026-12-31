@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Noto_Sans_Ethiopic, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -5,6 +6,7 @@ import { profile } from "@/data/portfolio";
 import Navbar from "@/components/layout/Navbar";
 import Preloader from "@/components/layout/Preloader";
 import SmoothScroll from "@/components/layout/SmoothScroll";
+import StudioProvider from "@/components/providers/StudioProvider";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -28,6 +30,7 @@ const notoEthiopic = Noto_Sans_Ethiopic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://fasil-tariku-portfolio.vercel.app"),
   title: {
     default: `${profile.name} — Lab Supervisor @ SiT & Electromechanical Engineer`,
     template: `%s · ${profile.shortName}`,
@@ -124,10 +127,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Preloader />
-        <SmoothScroll>
-          <Navbar />
-          <main id="main-content">{children}</main>
-        </SmoothScroll>
+        <StudioProvider>
+          <SmoothScroll>
+            <Navbar />
+            <main id="main-content">{children}</main>
+          </SmoothScroll>
+        </StudioProvider>
+        <Analytics />
       </body>
     </html>
   );

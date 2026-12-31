@@ -1,13 +1,15 @@
 "use client";
 
 import gsap from "gsap";
+import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 }
 
-export { gsap, ScrollTrigger };
+export { gsap, ScrollTrigger, SplitText, Flip };
 
 export const MOTION_STORAGE_KEY = "ftw-motion";
 export const MOTION_EVENT = "ftw:motion-change";

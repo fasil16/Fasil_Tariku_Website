@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowRight, Radio } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Dispatch } from "@/lib/dispatches";
 import { gsap, setupScrollReveals } from "@/lib/gsap";
+import MagneticButton from "@/components/layout/MagneticButton";
 import DispatchCard from "@/components/ui/DispatchCard";
 
 interface DispatchesSectionProps {
@@ -53,13 +53,15 @@ export default function DispatchesSection({ items }: DispatchesSectionProps) {
             </p>
           </div>
 
-          <Link
+          <MagneticButton
             href="/updates"
-            className="inline-flex items-center gap-2 self-start rounded-full border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-teal sm:self-auto"
+            strength={0.28}
+            fillClassName="bg-teal"
+            className="self-start border border-hairline bg-card px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-teal hover:text-white sm:self-auto"
           >
             View All Updates
             <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          </MagneticButton>
         </div>
 
         <div
