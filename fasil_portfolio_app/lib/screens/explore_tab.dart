@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/portfolio_data.dart';
 import '../services/link_service.dart';
+import '../services/studio_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/command_palette_sheet.dart';
 import '../widgets/digital_id_card.dart';
+import '../widgets/magnetic_control.dart';
 import '../widgets/portrait_ring.dart';
 import '../widgets/proof_sheet.dart';
 import '../widgets/schematics/interactive_schematic.dart';
@@ -13,16 +16,22 @@ class ExploreTab extends StatefulWidget {
   const ExploreTab({
     super.key,
     required this.isDark,
+    required this.studio,
     required this.onToggleTheme,
     required this.onExploreTrajectory,
+    required this.onJumpJourney,
+    required this.onOpenCv,
     required this.tiltX,
     required this.tiltY,
     required this.scrollController,
   });
 
   final bool isDark;
+  final StudioState studio;
   final VoidCallback onToggleTheme;
   final VoidCallback onExploreTrajectory;
+  final VoidCallback onJumpJourney;
+  final VoidCallback onOpenCv;
   final double tiltX;
   final double tiltY;
   final ScrollController scrollController;
@@ -109,13 +118,37 @@ class _ExploreTabState extends State<ExploreTab> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
+            _IconCircleButton(
+              icon: Icons.search_rounded,
+              tooltip: 'Command Palette',
+              isDark: isDark,
+              onTap: () => showCommandPaletteSheet(
+                context,
+                isDark: isDark,
+                studio: widget.studio,
+                onJumpTrajectory: widget.onExploreTrajectory,
+                onJumpJourney: widget.onJumpJourney,
+                onOpenCv: widget.onOpenCv,
+                tiltX: widget.tiltX,
+                tiltY: widget.tiltY,
+              ),
+            ),
+            const SizedBox(width: 6),
+            _IconCircleButton(
+              icon: Icons.grid_on_rounded,
+              tooltip: 'CAD Blueprint Mode',
+              isDark: isDark,
+              active: widget.studio.blueprintMode,
+              onTap: widget.studio.toggleBlueprintMode,
+            ),
+            const SizedBox(width: 6),
             _IconCircleButton(
               icon: Icons.badge_outlined,
               tooltip: 'Digital ID / QR',
               isDark: isDark,
               onTap: () {
-                HapticFeedback.lightImpact();
+                widget.studio.playDetent();
                 showDigitalIdModal(
                   context,
                   isDark: isDark,
@@ -124,13 +157,13 @@ class _ExploreTabState extends State<ExploreTab> {
                 );
               },
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             _IconCircleButton(
               icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
               tooltip: 'Toggle Theme',
               isDark: isDark,
               onTap: () {
-                HapticFeedback.selectionClick();
+                widget.studio.playDetent();
                 widget.onToggleTheme();
               },
             ),
@@ -228,52 +261,60 @@ class _ExploreTabState extends State<ExploreTab> {
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: accent,
-                        foregroundColor: isDark ? AppColors.darkCanvas : Colors.white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                    MagneticControl(
+                      strength: 0.26,
+                      maxOffset: 10,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor: isDark ? AppColors.darkCanvas : Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
                         ),
-                      ),
-                      onPressed: () {
-                        HapticFeedback.lightImpact();
-                        widget.onExploreTrajectory();
-                      },
-                      icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                      label: Text(
-                        'Explore Trajectory',
-                        style: AppTheme.mono(
-                          size: 10.5,
-                          weight: FontWeight.w700,
-                          letterSpacing: 0.6,
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          widget.onExploreTrajectory();
+                        },
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                        label: Text(
+                          'Explore Trajectory',
+                          style: AppTheme.mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                          ),
                         ),
                       ),
                     ),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: ink,
-                        side: BorderSide(color: border),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                    MagneticControl(
+                      strength: 0.26,
+                      maxOffset: 10,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: ink,
+                          side: BorderSide(color: border),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
                         ),
-                      ),
-                      onPressed: () {
-                        HapticFeedback.selectionClick();
-                        LinkService.open(context, PortfolioProfile.telegramUrl);
-                      },
-                      icon: Icon(Icons.send_rounded, size: 15, color: accent),
-                      label: Text(
-                        'Telegram ${PortfolioProfile.telegramHandle}',
-                        style: AppTheme.mono(
-                          size: 10.5,
-                          color: ink,
-                          letterSpacing: 0.5,
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          LinkService.open(context, PortfolioProfile.telegramUrl);
+                        },
+                        icon: Icon(Icons.send_rounded, size: 15, color: accent),
+                        label: Text(
+                          'Telegram ${PortfolioProfile.telegramHandle}',
+                          style: AppTheme.mono(
+                            size: 10.5,
+                            color: ink,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
                     ),
@@ -579,27 +620,42 @@ class _IconCircleButton extends StatelessWidget {
     required this.tooltip,
     required this.isDark,
     required this.onTap,
+    this.active = false,
   });
 
   final IconData icon;
   final String tooltip;
   final bool isDark;
   final VoidCallback onTap;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: AppColors.card(isDark),
-        shape: CircleBorder(side: BorderSide(color: AppColors.border(isDark))),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 38,
-            height: 38,
-            child: Icon(icon, size: 18, color: AppColors.ink(isDark)),
+    final accent = AppColors.accent(isDark);
+    return MagneticControl(
+      strength: 0.30,
+      maxOffset: 8,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: active ? accent : AppColors.card(isDark),
+          shape: CircleBorder(
+            side: BorderSide(color: active ? accent : AppColors.border(isDark)),
+          ),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 36,
+              height: 36,
+              child: Icon(
+                icon,
+                size: 17,
+                color: active
+                    ? (isDark ? AppColors.darkCanvas : Colors.white)
+                    : AppColors.ink(isDark),
+              ),
+            ),
           ),
         ),
       ),

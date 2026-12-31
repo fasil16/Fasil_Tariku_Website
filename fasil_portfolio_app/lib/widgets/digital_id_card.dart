@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../data/portfolio_data.dart';
 import '../services/link_service.dart';
 import '../theme/app_theme.dart';
+import 'magnetic_control.dart';
 import 'portrait_ring.dart';
 
 /// Interactive 3D tiltable Digital Engineer ID Card with metallic holographic sheen
@@ -312,31 +313,75 @@ class _CardBack extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    ActionChip(
-                      backgroundColor: AppColors.darkElevated,
-                      side: BorderSide(color: AppColors.tealBright.withAlpha(120)),
-                      label: Text(
-                        qrTelegram ? 'Show LinkedIn' : 'Show Telegram',
-                        style: AppTheme.mono(
-                          size: 9,
-                          color: AppColors.darkInk,
-                          letterSpacing: 0.4,
+                    MagneticControl(
+                      strength: 0.24,
+                      maxOffset: 7,
+                      child: ActionChip(
+                        backgroundColor: AppColors.darkElevated,
+                        side: BorderSide(color: AppColors.tealBright.withAlpha(120)),
+                        label: Text(
+                          qrTelegram ? 'Show LinkedIn' : 'Show Telegram',
+                          style: AppTheme.mono(
+                            size: 9,
+                            color: AppColors.darkInk,
+                            letterSpacing: 0.4,
+                          ),
                         ),
+                        onPressed: onToggleTarget,
                       ),
-                      onPressed: onToggleTarget,
                     ),
-                    ActionChip(
-                      backgroundColor: AppColors.tealSolid,
-                      side: BorderSide.none,
-                      label: Text(
-                        'Open Link',
-                        style: AppTheme.mono(
-                          size: 9,
-                          color: Colors.white,
-                          letterSpacing: 0.4,
+                    MagneticControl(
+                      strength: 0.24,
+                      maxOffset: 7,
+                      child: ActionChip(
+                        backgroundColor: AppColors.tealSolid,
+                        side: BorderSide.none,
+                        label: Text(
+                          'Open Link',
+                          style: AppTheme.mono(
+                            size: 9,
+                            color: Colors.white,
+                            letterSpacing: 0.4,
+                          ),
                         ),
+                        onPressed: () => LinkService.open(context, targetUrl),
                       ),
-                      onPressed: () => LinkService.open(context, targetUrl),
+                    ),
+                    MagneticControl(
+                      strength: 0.24,
+                      maxOffset: 7,
+                      child: ActionChip(
+                        backgroundColor: AppColors.darkElevated,
+                        side: BorderSide(color: AppColors.amber.withAlpha(110)),
+                        label: Text(
+                          'Copy vCard',
+                          style: AppTheme.mono(
+                            size: 9,
+                            color: AppColors.amber,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                        onPressed: () async {
+                          final vcf = [
+                            'BEGIN:VCARD',
+                            'VERSION:3.0',
+                            'FN:${PortfolioProfile.name}',
+                            'ORG:SiT - Addis Ababa',
+                            'TITLE:Lab Supervisor | Electromechanical Engineer',
+                            'TEL;TYPE=CELL:+251941683269',
+                            'EMAIL:fata41389@gmail.com',
+                            'URL:${PortfolioProfile.linkedinUrl}',
+                            'NOTE:Telegram ${PortfolioProfile.telegramHandle}',
+                            'END:VCARD',
+                          ].join('\r\n');
+                          await Clipboard.setData(ClipboardData(text: vcf));
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('vCard copied to clipboard')),
+                            );
+                          }
+                        },
+                      ),
                     ),
                   ],
                 ),

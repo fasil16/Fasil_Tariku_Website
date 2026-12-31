@@ -2,18 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/portfolio_data.dart';
 import '../services/link_service.dart';
+import '../services/studio_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/credentials_archive_sheet.dart';
+import '../widgets/magnetic_control.dart';
 import '../widgets/proof_sheet.dart';
 
 class JourneyTab extends StatefulWidget {
   const JourneyTab({
     super.key,
     required this.isDark,
+    required this.studio,
     required this.scrollController,
   });
 
   final bool isDark;
+  final StudioState studio;
   final ScrollController scrollController;
 
   @override
@@ -48,13 +52,58 @@ class _JourneyTabState extends State<JourneyTab> {
         ),
         const SizedBox(height: 18),
 
-        // Experience Accordion Timeline
-        Text(
-          '01 · EXPERIENCE',
-          style: AppTheme.mono(size: 10, color: muted, letterSpacing: 1.4),
+        // Experience Accordion / Swiss Index
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '01 · EXPERIENCE',
+              style: AppTheme.mono(size: 10, color: muted, letterSpacing: 1.4),
+            ),
+            if (widget.studio.swissIndex)
+              Text(
+                'SWISS INDEX',
+                style: AppTheme.mono(size: 8.5, color: accent),
+              ),
+          ],
         ),
         const SizedBox(height: 10),
-        ...List.generate(experienceList.length, (i) {
+        if (widget.studio.swissIndex)
+          ...experienceList.map(
+            (e) => Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: e.current ? accent.withAlpha(140) : border),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          e.role,
+                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${e.period} · ${e.location ?? "Bahir Dar, ET"}',
+                          style: AppTheme.mono(size: 9, color: muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (e.current)
+                    Text('NOW', style: AppTheme.mono(size: 8.5, color: AppColors.amber)),
+                ],
+              ),
+            ),
+          )
+        else
+          ...List.generate(experienceList.length, (i) {
           final e = experienceList[i];
           final open = _expandedExp == i;
           return Container(
@@ -481,19 +530,23 @@ class _JourneyTabState extends State<JourneyTab> {
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              side: BorderSide(color: accent.withAlpha(140)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-            ),
-            onPressed: () => showCredentialsArchiveSheet(context, isDark: isDark),
-            icon: Icon(Icons.verified_outlined, color: accent, size: 17),
-            label: Text(
-              'Verified Credentials Archive (${verifiedCertificates.length})',
+        MagneticControl(
+          strength: 0.24,
+          maxOffset: 8,
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                side: BorderSide(color: accent.withAlpha(140)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              ),
+              onPressed: () => showCredentialsArchiveSheet(context, isDark: isDark),
+              icon: Icon(Icons.verified_outlined, color: accent, size: 17),
+              label: Text(
+                'Verified Credentials Archive (${verifiedCertificates.length})',
               style: AppTheme.mono(size: 10.5, color: ink),
+              ),
             ),
           ),
         ),

@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/portfolio_data.dart';
+import '../services/studio_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/engineering_sandboxes.dart';
+import '../widgets/hardware_callout_photo.dart';
+import '../widgets/hardware_split_slider.dart';
+import '../widgets/magnetic_control.dart';
 import '../widgets/schematics/interactive_schematic.dart';
 import 'flagship_project_screen.dart';
 import 'project_spec_sheet.dart';
@@ -17,10 +22,12 @@ class TrajectoryTab extends StatefulWidget {
   const TrajectoryTab({
     super.key,
     required this.isDark,
+    required this.studio,
     required this.scrollController,
   });
 
   final bool isDark;
+  final StudioState studio;
   final ScrollController scrollController;
 
   @override
@@ -32,6 +39,8 @@ class _TrajectoryTabState extends State<TrajectoryTab>
   static const _draftsKey = 'ftw_lab_drafts_v1';
 
   String _filter = 'All'; // All | Built | Building Now | Future Path
+  String _revealTab = 'ovsi-hx'; // ovsi-hx | ovsi-psa | delta
+  bool _showEnvelope = false;
   final List<CurrentProject> _localDrafts = [];
   String? _illuminatedFutureId;
 
@@ -219,9 +228,38 @@ class _TrajectoryTabState extends State<TrajectoryTab>
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 130),
           children: [
-            Text(
-              'ENGINEERING TRAJECTORY',
-              style: AppTheme.mono(size: 10, color: accent, letterSpacing: 1.6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'ENGINEERING TRAJECTORY',
+                  style: AppTheme.mono(size: 10, color: accent, letterSpacing: 1.6),
+                ),
+                MagneticControl(
+                  strength: 0.22,
+                  maxOffset: 7,
+                  child: ActionChip(
+                    backgroundColor: widget.studio.swissIndex
+                        ? accent
+                        : AppColors.card(isDark),
+                    side: BorderSide(
+                      color: widget.studio.swissIndex
+                          ? accent
+                          : AppColors.border(isDark),
+                    ),
+                    label: Text(
+                      widget.studio.swissIndex ? 'SWISS INDEX' : 'EDITORIAL',
+                      style: AppTheme.mono(
+                        size: 8.5,
+                        color: widget.studio.swissIndex
+                            ? (isDark ? AppColors.darkCanvas : Colors.white)
+                            : ink,
+                      ),
+                    ),
+                    onPressed: widget.studio.toggleSwissIndex,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 6),
             Text(
@@ -238,27 +276,31 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                   final active = _filter == f;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      selected: active,
-                      label: Text(
-                        f.toUpperCase(),
-                        style: AppTheme.mono(
-                          size: 9.5,
-                          color: active
-                              ? (isDark ? AppColors.darkCanvas : Colors.white)
-                              : ink,
-                          letterSpacing: 0.7,
+                    child: MagneticControl(
+                      strength: 0.22,
+                      maxOffset: 7,
+                      child: ChoiceChip(
+                        selected: active,
+                        label: Text(
+                          f.toUpperCase(),
+                          style: AppTheme.mono(
+                            size: 9.5,
+                            color: active
+                                ? (isDark ? AppColors.darkCanvas : Colors.white)
+                                : ink,
+                            letterSpacing: 0.7,
+                          ),
                         ),
+                        selectedColor: accent,
+                        backgroundColor: AppColors.card(isDark),
+                        side: BorderSide(
+                          color: active ? accent : AppColors.border(isDark),
+                        ),
+                        onSelected: (_) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _filter = f);
+                        },
                       ),
-                      selectedColor: accent,
-                      backgroundColor: AppColors.card(isDark),
-                      side: BorderSide(
-                        color: active ? accent : AppColors.border(isDark),
-                      ),
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        setState(() => _filter = f);
-                      },
                     ),
                   );
                 }).toList(),
@@ -292,6 +334,7 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                             builder: (_) => FlagshipProjectScreen(
                               project: fp,
                               isDark: isDark,
+                              blueprintMode: widget.studio.blueprintMode,
                             ),
                           ),
                         );
@@ -318,12 +361,10 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Padding(
+                                    HardwareCalloutPhoto(
+                                      assetPath: fp.photos.first.assetPath,
+                                      blueprintMode: widget.studio.blueprintMode,
                                       padding: const EdgeInsets.all(4),
-                                      child: Image.asset(
-                                        fp.photos.first.assetPath,
-                                        fit: BoxFit.contain,
-                                      ),
                                     ),
                                     Positioned(
                                       right: 6,
@@ -381,14 +422,151 @@ class _TrajectoryTabState extends State<TrajectoryTab>
                 isDark: isDark,
               ),
               const SizedBox(height: 12),
-              ...builtProjects.map(
-                (project) => _RailRow(
-                  railColor: accent,
-                  nodeFilled: true,
-                  nodeColor: accent,
-                  child: _BuiltProjectCard(project: project, isDark: isDark),
+              if (widget.studio.swissIndex)
+                ...builtProjects.map(
+                  (project) => Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.card(isDark),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border(isDark)),
+                    ),
+                    child: ListTile(
+                      dense: true,
+                      leading: Text(
+                        project.index,
+                        style: AppTheme.mono(size: 11, color: accent, weight: FontWeight.w700),
+                      ),
+                      title: Text(
+                        project.shortTitle,
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink),
+                      ),
+                      subtitle: Text(
+                        '${project.period} · ${project.keyMetric}',
+                        style: AppTheme.mono(size: 9, color: muted),
+                      ),
+                      trailing: Icon(Icons.arrow_forward_rounded, size: 16, color: accent),
+                      onTap: () {
+                        widget.studio.playDetent();
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProjectSpecSheet(
+                              project: project,
+                              isDark: isDark,
+                              blueprintMode: widget.studio.blueprintMode,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                )
+              else
+                ...builtProjects.map(
+                  (project) => _RailRow(
+                    railColor: accent,
+                    nodeFilled: true,
+                    nodeColor: accent,
+                    child: _BuiltProjectCard(
+                      project: project,
+                      isDark: isDark,
+                      blueprintMode: widget.studio.blueprintMode,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
+
+              // Interactive Hardware Reveal Split-Curtain Section
+              _ChapterBanner(
+                label: 'INTERACTIVE HARDWARE REVEAL',
+                badge: 'DRAG DIVIDER',
+                color: accent,
+                isDark: isDark,
+              ),
+              const SizedBox(height: 10),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    ('ovsi-hx', 'OVSI: Heat Exchanger'),
+                    ('ovsi-psa', 'OVSI: PSA Sieves'),
+                    ('delta', 'Delta: Sketch → Build'),
+                  ].map((tab) {
+                    final active = _revealTab == tab.$1;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: MagneticControl(
+                        strength: 0.22,
+                        maxOffset: 7,
+                        child: ChoiceChip(
+                          selected: active,
+                          label: Text(tab.$2, style: AppTheme.mono(size: 9)),
+                          selectedColor: accent,
+                          onSelected: (_) {
+                            widget.studio.playDetent();
+                            setState(() => _revealTab = tab.$1);
+                          },
+                        ),
+                      ),
+                    );
+                  }).toList(),
                 ),
               ),
+              const SizedBox(height: 10),
+              if (_revealTab == 'ovsi-hx')
+                HardwareSplitSlider(
+                  beforeAsset:
+                      'assets/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg',
+                  beforeLabel: 'Exterior',
+                  afterAsset:
+                      'assets/images/projects/oxygen-concentrator-ovsi/internal-heat-exchanger-tank.jpg',
+                  afterLabel: 'Heat Exchanger',
+                  isDark: isDark,
+                  caption: 'OVSI exterior vs. coiled copper heat exchanger.',
+                ),
+              if (_revealTab == 'ovsi-psa')
+                HardwareSplitSlider(
+                  beforeAsset:
+                      'assets/images/projects/oxygen-concentrator-ovsi/exterior-enclosure-flowmeter.jpg',
+                  beforeLabel: 'Exterior',
+                  afterAsset:
+                      'assets/images/projects/oxygen-concentrator-ovsi/internal-psa-sieve-beds.jpg',
+                  afterLabel: 'PSA Sieve Beds',
+                  isDark: isDark,
+                  caption: 'OVSI exterior vs. twin aluminum PSA sieve columns.',
+                ),
+              if (_revealTab == 'delta')
+                HardwareSplitSlider(
+                  beforeAsset:
+                      'assets/images/projects/delta-3d-printer/delta-kinematics-design-sketch.jpg',
+                  beforeLabel: 'Hand Sketch',
+                  afterAsset:
+                      'assets/images/projects/delta-3d-printer/delta-standalone-frame.jpg',
+                  afterLabel: 'Built Frame',
+                  isDark: isDark,
+                  caption: 'First-principles kinematics sketch vs. built frame.',
+                ),
+              if (_revealTab.startsWith('ovsi')) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () {
+                    widget.studio.playDetent();
+                    setState(() => _showEnvelope = !_showEnvelope);
+                  },
+                  icon: Icon(
+                    _showEnvelope ? Icons.expand_less : Icons.tune_rounded,
+                    size: 16,
+                    color: accent,
+                  ),
+                  label: Text(
+                    _showEnvelope
+                        ? 'Hide OVSI Operating Envelope'
+                        : 'Open OVSI Operating Envelope Explorer',
+                    style: AppTheme.mono(size: 9.5, color: accent),
+                  ),
+                ),
+                if (_showEnvelope) const OvsiEnvelopeSandboxCard(),
+              ],
               const SizedBox(height: 14),
             ],
 
@@ -554,13 +732,17 @@ class _TrajectoryTabState extends State<TrajectoryTab>
           Positioned(
             right: 16,
             bottom: 96,
-            child: FloatingActionButton.small(
-              heroTag: 'add-lab-draft',
-              backgroundColor: accent,
-              foregroundColor: isDark ? AppColors.darkCanvas : Colors.white,
-              tooltip: 'Add Local Lab Draft',
-              onPressed: _openAddDraftDialog,
-              child: const Icon(Icons.add_rounded),
+            child: MagneticControl(
+              strength: 0.34,
+              maxOffset: 11,
+              child: FloatingActionButton.small(
+                heroTag: 'add-lab-draft',
+                backgroundColor: accent,
+                foregroundColor: isDark ? AppColors.darkCanvas : Colors.white,
+                tooltip: 'Add Local Lab Draft',
+                onPressed: _openAddDraftDialog,
+                child: const Icon(Icons.add_rounded),
+              ),
             ),
           ),
       ],
@@ -761,10 +943,15 @@ class _RailNodePainter extends CustomPainter {
 }
 
 class _BuiltProjectCard extends StatelessWidget {
-  const _BuiltProjectCard({required this.project, required this.isDark});
+  const _BuiltProjectCard({
+    required this.project,
+    required this.isDark,
+    this.blueprintMode = false,
+  });
 
   final Project project;
   final bool isDark;
+  final bool blueprintMode;
 
   @override
   Widget build(BuildContext context) {
@@ -774,7 +961,11 @@ class _BuiltProjectCard extends StatelessWidget {
         HapticFeedback.lightImpact();
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ProjectSpecSheet(project: project, isDark: isDark),
+            builder: (_) => ProjectSpecSheet(
+              project: project,
+              isDark: isDark,
+              blueprintMode: blueprintMode,
+            ),
           ),
         );
       },
@@ -805,12 +996,10 @@ class _BuiltProjectCard extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Padding(
+                            HardwareCalloutPhoto(
+                              assetPath: project.photos.first.assetPath,
+                              blueprintMode: blueprintMode,
                               padding: const EdgeInsets.all(6),
-                              child: Image.asset(
-                                project.photos.first.assetPath,
-                                fit: BoxFit.contain,
-                              ),
                             ),
                             Positioned(
                               right: 8,

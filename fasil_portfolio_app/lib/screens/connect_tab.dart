@@ -4,6 +4,7 @@ import '../data/portfolio_data.dart';
 import '../services/link_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/digital_id_card.dart';
+import '../widgets/magnetic_control.dart';
 import 'cv_viewer_screen.dart';
 
 class ConnectTab extends StatelessWidget {
@@ -52,33 +53,37 @@ class ConnectTab extends StatelessWidget {
         const SizedBox(height: 22),
 
         // Offline CV PDF Viewer & Export CTA
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: accent,
-              foregroundColor: isDark ? AppColors.darkCanvas : Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              elevation: 0,
-            ),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => CvViewerScreen(isDark: isDark),
+        MagneticControl(
+          strength: 0.22,
+          maxOffset: 8,
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accent,
+                foregroundColor: isDark ? AppColors.darkCanvas : Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
                 ),
-              );
-            },
-            icon: const Icon(Icons.picture_as_pdf_rounded, size: 19),
-            label: Text(
-              'VIEW / EXPORT CV PDF',
-              style: AppTheme.mono(
-                size: 11,
-                weight: FontWeight.w700,
-                letterSpacing: 1.1,
+                elevation: 0,
+              ),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CvViewerScreen(isDark: isDark),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.picture_as_pdf_rounded, size: 19),
+              label: Text(
+                'VIEW / EXPORT CV PDF',
+                style: AppTheme.mono(
+                  size: 11,
+                  weight: FontWeight.w700,
+                  letterSpacing: 1.1,
+                ),
               ),
             ),
           ),
@@ -213,63 +218,67 @@ class _ContactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = AppColors.accent(isDark);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: highlight ? accent.withAlpha(isDark ? 24 : 16) : AppColors.card(isDark),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: highlight ? accent.withAlpha(120) : AppColors.border(isDark),
+    return MagneticControl(
+      strength: 0.12,
+      maxOffset: 5,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          color: highlight ? accent.withAlpha(isDark ? 24 : 16) : AppColors.card(isDark),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: highlight ? accent.withAlpha(120) : AppColors.border(isDark),
+          ),
         ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        onLongPress: onCopy,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.elevated(isDark),
-                  borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          onLongPress: onCopy,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.elevated(isDark),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 18, color: accent),
                 ),
-                child: Icon(icon, size: 18, color: accent),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label.toUpperCase(),
-                      style: AppTheme.mono(size: 9, color: AppColors.muted(isDark)),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      value,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTheme.mono(
-                        size: 12,
-                        color: AppColors.ink(isDark),
-                        weight: FontWeight.w600,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label.toUpperCase(),
+                        style: AppTheme.mono(size: 9, color: AppColors.muted(isDark)),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        value,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.mono(
+                          size: 12,
+                          color: AppColors.ink(isDark),
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Copy $label',
-                icon: Icon(Icons.copy_rounded, size: 16, color: AppColors.muted(isDark)),
-                onPressed: onCopy,
-              ),
-            ],
+                IconButton(
+                  tooltip: 'Copy $label',
+                  icon: Icon(Icons.copy_rounded, size: 16, color: AppColors.muted(isDark)),
+                  onPressed: onCopy,
+                ),
+              ],
+            ),
           ),
         ),
       ),

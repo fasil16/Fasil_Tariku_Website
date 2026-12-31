@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
+import 'magnetic_control.dart';
 
 /// Sleek floating translucent glassmorphic bottom dock with sliding glow pill.
 class FloatingDock extends StatelessWidget {
@@ -83,33 +84,37 @@ class FloatingDock extends StatelessWidget {
                           final active = i == currentIndex;
                           final color = active ? accent : AppColors.muted(isDark);
                           return Expanded(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                if (i != currentIndex) {
-                                  HapticFeedback.selectionClick();
-                                }
-                                onSelect(i);
-                              },
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    active ? item.activeIcon : item.icon,
-                                    size: 20,
-                                    color: color,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    item.label,
-                                    style: AppTheme.mono(
-                                      size: 9,
+                            child: MagneticControl(
+                              strength: 0.18,
+                              maxOffset: 5,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  if (i != currentIndex) {
+                                    HapticFeedback.selectionClick();
+                                  }
+                                  onSelect(i);
+                                },
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      active ? item.activeIcon : item.icon,
+                                      size: 20,
                                       color: color,
-                                      weight: active ? FontWeight.w700 : FontWeight.w500,
-                                      letterSpacing: 0.3,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      item.label,
+                                      style: AppTheme.mono(
+                                        size: 9,
+                                        color: color,
+                                        weight: active ? FontWeight.w700 : FontWeight.w500,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );
