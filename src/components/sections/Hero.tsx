@@ -1,7 +1,7 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, IdCard, Mail } from "lucide-react";
+import { ArrowDown, IdCard, Mail, Smartphone } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -347,6 +347,17 @@ export default function Hero({
               >
                 <IdCard className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">QR ID</span>
+              </MagneticButton>
+              <MagneticButton
+                showFill={false}
+                strength={0.28}
+                onClick={() => scrollTo("#app")}
+                title="Download Android App APK"
+                ariaLabel="Jump to Android App download"
+                className="h-8 border border-teal/40 bg-teal/[0.08] px-2.5 font-mono text-[10px] font-medium text-teal transition-colors hover:border-teal hover:bg-teal hover:text-obsidian"
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Android App</span>
               </MagneticButton>
             </div>
 

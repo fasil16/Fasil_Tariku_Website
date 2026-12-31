@@ -220,19 +220,19 @@ export const navLinks = [
 /* ── Android App Release ────────────────────────────────────────────────── */
 
 export const androidApp = {
-  version: "v1.1.0",
-  sizeLabel: "62.9 MB",
+  version: "v1.2.0",
+  sizeLabel: "63.8 MB",
   minAndroid: "Android 7.0+ (API 24–35)",
   packageName: "com.fasiltariku.portfolio",
   apkDownloadUrl:
-    "https://github.com/fasil16/Fasil_Tariku_Website/releases/download/v1.1.0/Fasil-Tariku-Portfolio.apk",
-  releaseUrl: "https://github.com/fasil16/Fasil_Tariku_Website/releases/tag/v1.1.0",
+    "https://github.com/fasil16/Fasil_Tariku_Website/releases/download/v1.2.0/Fasil-Tariku-Portfolio.apk",
+  releaseUrl: "https://github.com/fasil16/Fasil_Tariku_Website/releases/tag/v1.2.0",
   qrImage: "/images/android-apk-qr.svg",
   highlights: [
-    "3 flagship R&D prototype case studies & 28 real hardware photos",
-    "Filterable Verified Credentials Archive (24 certs + OpenWHO link)",
-    "Live touch-interactive CAD blueprints & 3D flip-to-QR ID card",
-    "Offline on-device CV PDF generator & native Android share",
+    "5 technical case studies (incl. Electric Kart EV & NEXASENSE IoT) + 28 real photos",
+    "CAD Blueprint X-Ray, Swiss Index, Command Palette & MagneticControl physics",
+    "Verified Credentials Archive (24 certs + Proof Network + OpenWHO link)",
+    "Offline on-device CV PDF generator & 3D flip-to-QR Digital ID card",
   ],
 } as const;
 
